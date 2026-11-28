@@ -54,6 +54,8 @@ Chapter 60 now separates mDNS link scope, probing, cache-flush and TTL state fro
 
 Chapter 61 now separates PPPoE discovery/session framing, PPP LCP/authentication/IPCP phases and GRE inner/outer routing. Its visualization exposes real EtherTypes, Codes, Session-ID and PPP Protocol fields; GRE Protocol 47, Protocol Type, Layer-2 rewrites and dual TTL behavior; plus authentication, recursive-underlay and PMTU failures.
 
+Chapter 60 audit aligned the bilingual IP TTL guidance with RFC 6762 §11 and distinguished it from DNS record TTL.
+
 ## Remaining editorial pass
 
 The Chapter 54 audit aligned the simulation timeline with its reported duration and placed the corrupt echo inside the first batch for both batch sizes. Tamil scenario controls now describe each branch.
