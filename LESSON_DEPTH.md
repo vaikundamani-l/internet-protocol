@@ -56,6 +56,8 @@ Chapter 61 now separates PPPoE discovery/session framing, PPP LCP/authentication
 
 Chapter 60 audit aligned the bilingual IP TTL guidance with RFC 6762 §11 and distinguished it from DNS record TTL.
 
+Chapter 61 audit corrected GRE failure ordering and the final delivery arrow.
+
 ## Remaining editorial pass
 
 The Chapter 54 audit aligned the simulation timeline with its reported duration and placed the corrupt echo inside the first batch for both batch sizes. Tamil scenario controls now describe each branch.
