@@ -163,6 +163,16 @@ test('FTP TFTP and SCTP journey exposes independent transport and failure state'
  await page.locator('#quickLanguage').click();await expect(page.locator('html')).toHaveAttribute('lang','ta');await expect(page.locator('#stepTitle')).toContainText(/[஀-௿]/);await expect(page.locator('#stateTable')).toContainText('SCTP_STALE_COOKIE');
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
 });
+test('TCP masterclass journey exposes sequence SACK window and timer evidence',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/#lesson-63');await page.locator('#tab-simulation').click();await expect(page.locator('#visual animateMotion')).toHaveCount(0);
+ await page.locator('[data-event="0"]').click();await expect(page.locator('#stateTable')).toContainText('49163→443');await expect(page.locator('#stateTable')).toContainText('SYN → SYN,ACK → ACK');
+ await page.locator('[data-event="1"]').click();await expect(page.locator('#stateTable')).toContainText('client-mac→gateway-mac');await expect(page.locator('#stateTable')).toContainText('64→63');
+ await page.locator('[data-event="6"]').click();await expect(page.locator('#stateTable')).toContainText('[2000,2500)');await expect(page.locator('#stateTable')).toContainText('1500');
+ await page.locator('[data-event="7"]').click();await expect(page.locator('#stateTable')).toContainText('RTO fallback');await expect(page.locator('#stateTable')).toContainText('1000');await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('2500');
+ await page.locator('#control-window').fill('500');await page.locator('[data-event="5"]').click();await expect(page.locator('#stateTable')).toContainText('accepted');await expect(page.locator('#stateTable')).toContainText('false');
+ await page.locator('#quickLanguage').click();await expect(page.locator('html')).toHaveAttribute('lang','ta');await expect(page.locator('#stepTitle')).toContainText(/[஀-௿]/);await expect(page.locator('#stateTable')).toContainText('[2000,2500)');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
+});
 test('language persists, deep lesson, model, notes and responsive overflow',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/#settings');await page.locator('#language').selectOption('ta');await page.reload();await expect(page.locator('html')).toHaveAttribute('lang','ta');
