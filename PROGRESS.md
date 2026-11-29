@@ -15,6 +15,7 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 - Chapters 31–63 now have extended bilingual theory, worked examples, troubleshooting investigations and solved exercises.
 - Chapter 63 now traces TCP handshake options, per-hop Layer-2 replacement, byte sequence intervals, cumulative ACK/SACK state, receive-window rejection and evidence-supported RTO recovery. Its depth work distinguishes transport receipt from TLS, HTTP and durable application commit.
+- The Chapter 63 audit verified monotonic model times and added concrete Ethernet addresses. The Chapter 62 audit verified that a blocked passive TCP connection does not start data TLS or LIST.
 - Chapter 62 now traces FTP's independent control/data connections, explicit FTPS AUTH TLS/PBSZ/PROT P/EPSV gates, baseline TFTP TIDs/opcodes/block termination and SCTP cookie/TSN/stream/SACK state. Its visualization includes concrete tuples, fields, timing and evidence-preserving passive-port, unknown-TID and stale-cookie failures.
 - Chapter 61 now traces PPPoE PADI/PADO/PADR/PADS and Session-ID allocation into LCP, PAP and IPCP, then contrasts that state machine with GRE inner/outer routing, Protocol 47, per-hop Layer-2 rewrites, independent TTL changes and PMTU failure evidence.
 - Chapter 61 audit verified that failed GRE attempts stop before ARP or encapsulation and that successful forwarding ends at the LAN server.

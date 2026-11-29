@@ -62,6 +62,8 @@ Chapter 62 now separates FTP control and data connections, explicit FTPS control
 
 Chapter 63 now separates the routed TCP four-tuple, independent sequence spaces, receive flow control, congestion limits, SACK evidence, retransmission triggers and application commit boundaries. Its visualization traces SYN option negotiation, router Layer-2 replacement and TTL change, exact byte intervals, cumulative ACK/SACK state, receive-window rejection and an explicit RTO fallback without manufacturing a fast-retransmit threshold.
 
+The Chapter 63 audit corrected recovery event ordering and clarified what a cumulative ACK with a later SACK block proves. The Chapter 62 audit keeps data TLS and LIST out of the blocked passive TCP branch.
+
 ## Remaining editorial pass
 
 The Chapter 54 audit aligned the simulation timeline with its reported duration and placed the corrupt echo inside the first batch for both batch sizes. Tamil scenario controls now describe each branch.
