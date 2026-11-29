@@ -13,7 +13,8 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
-- Chapters 31–61 now have extended bilingual theory, worked examples, troubleshooting investigations and solved exercises.
+- Chapters 31–62 now have extended bilingual theory, worked examples, troubleshooting investigations and solved exercises.
+- Chapter 62 now traces FTP's independent control/data connections, explicit FTPS AUTH TLS/PBSZ/PROT P/EPSV gates, baseline TFTP TIDs/opcodes/block termination and SCTP cookie/TSN/stream/SACK state. Its visualization includes concrete tuples, fields, timing and evidence-preserving passive-port, unknown-TID and stale-cookie failures.
 - Chapter 61 now traces PPPoE PADI/PADO/PADR/PADS and Session-ID allocation into LCP, PAP and IPCP, then contrasts that state machine with GRE inner/outer routing, Protocol 47, per-hop Layer-2 rewrites, independent TTL changes and PMTU failure evidence.
 - Chapter 61 audit verified that failed GRE attempts stop before ARP or encapsulation and that successful forwarding ends at the LAN server.
 - Chapter 60 audit corrected the response TTL recommendation and local-link source check in both languages.

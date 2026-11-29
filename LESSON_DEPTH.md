@@ -8,7 +8,7 @@ The base course still contains all 65 bilingual chapters. A chapter is marked **
 
 | Chapters | Subject | Added depth per chapter | Status |
 | --- | --- | --- | --- |
-| 31–61 | Addressing, link, switched-topology, IPv6 translation, TCP, routing, MPLS, DNS, browser protocol security, TLS, VXLAN/EVPN/SDN, cloud VPC/load-balancer, Kubernetes, mobile/satellite/constrained-IoT, network automation/observability engineering, framed TCP projects, authenticated resumable sharing, evidence-first endpoint diagnostics, two-router stateful forwarding, reproducible TCP benchmark research, SSH/SFTP host-key lifecycle, authenticated mail delivery, NTP/PTP timing uncertainty, SNMP/syslog/streaming-telemetry evidence, WebSocket/SSE/WebRTC connectivity, local discovery and PPP/PPPoE/GRE encapsulation | 3 or more extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 or more solved exercises, cross-topic connections | Depth complete and validated |
+| 31–62 | Addressing, link, switched-topology, IPv6 translation, TCP, routing, MPLS, DNS, browser protocol security, TLS, VXLAN/EVPN/SDN, cloud VPC/load-balancer, Kubernetes, mobile/satellite/constrained-IoT, network automation/observability engineering, framed TCP projects, authenticated resumable sharing, evidence-first endpoint diagnostics, two-router stateful forwarding, reproducible TCP benchmark research, SSH/SFTP host-key lifecycle, authenticated mail delivery, NTP/PTP timing uncertainty, SNMP/syslog/streaming-telemetry evidence, WebSocket/SSE/WebRTC connectivity, local discovery, PPP/PPPoE/GRE encapsulation and FTP/FTPS/TFTP/SCTP service protocols | 3 or more extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 or more solved exercises, cross-topic connections | Depth complete and validated |
 
 Chapter 44's follow-up audit verified the depth contract and corrected the visualization so the EVPN Type 2 advertisement travels from the remote VTEP to the ingress VTEP and final decapsulation terminates at the remote VTEP/host. Reduced-motion, Tamil narration, mobile overflow and accessibility now have chapter-specific browser regression coverage.
 
@@ -58,13 +58,14 @@ Chapter 60 audit aligned the bilingual IP TTL guidance with RFC 6762 §11 and di
 
 Chapter 61 audit corrected GRE failure ordering and the final delivery arrow.
 
+Chapter 62 now separates FTP control and data connections, explicit FTPS control/data TLS state, TFTP's two-TID stop-and-wait transfer and SCTP association-wide reliability from per-stream ordering. Its visualization traces concrete control replies, passive data tuples, independent TLS handshakes, TFTP opcodes/blocks/unknown-TID rejection, SCTP Verification Tags/cookies/TSNs/SSNs/SACKs and distinct passive-port, transfer-identity and stale-cookie failures.
+
 ## Remaining editorial pass
 
 The Chapter 54 audit aligned the simulation timeline with its reported duration and placed the corrupt echo inside the first batch for both batch sizes. Tamil scenario controls now describe each branch.
 
 | Chapters | Status |
 | --- | --- |
-| 62 | Service-protocol depth pass pending |
 | 63–65 | Capstone/review depth pass pending |
 | 1–30 | Foundations and core depth pass pending |
 
