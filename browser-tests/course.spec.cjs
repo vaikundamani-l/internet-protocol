@@ -173,6 +173,16 @@ test('TCP masterclass journey exposes sequence SACK window and timer evidence',a
  await page.locator('#quickLanguage').click();await expect(page.locator('html')).toHaveAttribute('lang','ta');await expect(page.locator('#stepTitle')).toContainText(/[஀-௿]/);await expect(page.locator('#stateTable')).toContainText('[2000,2500)');
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
 });
+test('DNS resolver journey separates referrals transport and validation evidence',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/#lesson-64');await page.locator('#tab-simulation').click();await expect(page.locator('#visual animateMotion')).toHaveCount(0);
+ await page.locator('[data-event="0"]').click();await expect(page.locator('#stateTable')).toContainText('0x4a10');await expect(page.locator('#stateTable')).toContainText('HTTPS / TLS / TCP 443');
+ await page.locator('[data-event="1"]').click();await expect(page.locator('#stateTable')).toContainText('192.0.2.53:54001→203.0.113.53:53');await expect(page.locator('#stateTable')).toContainText('02:00:00:00:02:53→02:00:00:00:02:01');await expect(page.locator('#stateTable')).toContainText('64→63');
+ await page.locator('[data-event="2"]').click();await expect(page.locator('#stateTable')).toContainText('key-tag 2371');await expect(page.locator('#stateTable')).toContainText('RRSIG');await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('SECURE');await expect(page.locator('#stateTable')).toContainText('AD');
+ await page.locator('#control-chain').uncheck();await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('BOGUS');await expect(page.locator('#stateTable')).toContainText('SERVFAIL');await expect(page.locator('#stateTable')).toContainText('false');
+ await page.locator('#control-signed').uncheck();await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('INSECURE');await expect(page.locator('#stateTable')).toContainText('NOERROR');
+ await page.locator('#quickLanguage').click();await expect(page.locator('html')).toHaveAttribute('lang','ta');await expect(page.locator('#stepDetail')).toContainText(/[஀-௿]/);await expect(page.locator('#stateTable')).toContainText('INSECURE');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
+});
 test('language persists, deep lesson, model, notes and responsive overflow',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/#settings');await page.locator('#language').selectOption('ta');await page.reload();await expect(page.locator('html')).toHaveAttribute('lang','ta');
