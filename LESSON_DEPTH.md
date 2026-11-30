@@ -70,6 +70,8 @@ The Chapter 63 audit corrected recovery event ordering and clarified what a cumu
 
 ## Remaining editorial pass
 
+Chapter 65 audit reconciled the worked SPF cost with the lesson theory, distinguished FIB installation from longest-prefix lookup, and corrected the simulation order from Hello and database synchronization through failure LSA, SPF and per-hop Ethernet forwarding.
+
 The Chapter 54 audit aligned the simulation timeline with its reported duration and placed the corrupt echo inside the first batch for both batch sizes. Tamil scenario controls now describe each branch.
 
 | Chapters | Status |

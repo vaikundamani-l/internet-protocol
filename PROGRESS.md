@@ -13,6 +13,8 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 65 audit corrected the failure cost to 9 consistently and now traces the selected Ethernet links through destination receipt. Echo Reply remains a separate observation. Foundations resume at Chapter 1.
+
 - Chapters 31–65 now have extended bilingual theory, worked examples, troubleshooting investigations and solved exercises.
 - Chapter 65 now joins OSPF Hello/LSA evidence, calculated SPF paths, RIB/FIB and ARP state, packet forwarding and exact BGP prefix policy. Its model exposes the B–D withdrawal, alternate calculated path, per-hop Layer-2 rewrite, TTL change, permitted /32 and offered denied sibling.
 - Chapter 64 now follows stub transport through cold iterative referrals, constrained glue, routed Layer-2 replacement, TCP fallback, cache lifetime and DS/DNSKEY/RRSIG validation. Its model distinguishes authenticated resolver-channel transport from SECURE, INSECURE and BOGUS DNS data outcomes.
