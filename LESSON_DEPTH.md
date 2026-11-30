@@ -8,7 +8,7 @@ The base course still contains all 65 bilingual chapters. A chapter is marked **
 
 | Chapters | Subject | Added depth per chapter | Status |
 | --- | --- | --- | --- |
-| 31–64 | Addressing, link, switched-topology, IPv6 translation, TCP, routing, MPLS, DNS, browser protocol security, TLS, VXLAN/EVPN/SDN, cloud VPC/load-balancer, Kubernetes, mobile/satellite/constrained-IoT, network automation/observability engineering, framed TCP projects, authenticated resumable sharing, evidence-first endpoint diagnostics, two-router stateful forwarding, reproducible TCP benchmark research, SSH/SFTP host-key lifecycle, authenticated mail delivery, NTP/PTP timing uncertainty, SNMP/syslog/streaming-telemetry evidence, WebSocket/SSE/WebRTC connectivity, local discovery, PPP/PPPoE/GRE encapsulation, FTP/FTPS/TFTP/SCTP service protocols, TCP engineering and DNS resolver engineering | 3 or more extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 or more solved exercises, cross-topic connections | Depth complete and validated |
+| 31–65 | Addressing, link, switched-topology, IPv6 translation, TCP, routing, MPLS, DNS, browser protocol security, TLS, VXLAN/EVPN/SDN, cloud VPC/load-balancer, Kubernetes, mobile/satellite/constrained-IoT, network automation/observability engineering, framed TCP projects, authenticated resumable sharing, evidence-first endpoint diagnostics, two-router stateful forwarding, reproducible TCP benchmark research, SSH/SFTP host-key lifecycle, authenticated mail delivery, NTP/PTP timing uncertainty, SNMP/syslog/streaming-telemetry evidence, WebSocket/SSE/WebRTC connectivity, local discovery, PPP/PPPoE/GRE encapsulation, FTP/FTPS/TFTP/SCTP service protocols, TCP engineering, DNS resolver engineering and operational OSPF/BGP routing | 3 or more extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 or more solved exercises, cross-topic connections | Depth complete and validated |
 
 Chapter 44's follow-up audit verified the depth contract and corrected the visualization so the EVPN Type 2 advertisement travels from the remote VTEP to the ingress VTEP and final decapsulation terminates at the remote VTEP/host. Reduced-motion, Tamil narration, mobile overflow and accessibility now have chapter-specific browser regression coverage.
 
@@ -64,6 +64,8 @@ Chapter 63 now separates the routed TCP four-tuple, independent sequence spaces,
 
 Chapter 64 now separates stub transport, iterative referrals, constrained glue, DNS message evidence, positive and negative cache state, TCP fallback, encrypted resolver transport and DNSSEC validation. Its visualization traces a concrete stub tuple, cold referrals, router Layer-2 replacement and TTL change, DS/DNSKEY/RRSIG material and distinct SECURE, INSECURE and BOGUS delivery outcomes.
 
+Chapter 65 now separates OSPF adjacency, LSDB version evidence, SPF computation, RIB/FIB installation, next-hop resolution, bidirectional delivery and BGP import/export policy. Its visualization traces concrete Hello/LSA fields, calculated normal and failure paths, kernel/ARP state, router Layer-2 replacement and TTL change, plus an allowed BGP /32 and an offered denied sibling control.
+
 The Chapter 63 audit corrected recovery event ordering and clarified what a cumulative ACK with a later SACK block proves. The Chapter 62 audit keeps data TLS and LIST out of the blocked passive TCP branch.
 
 ## Remaining editorial pass
@@ -72,7 +74,6 @@ The Chapter 54 audit aligned the simulation timeline with its reported duration 
 
 | Chapters | Status |
 | --- | --- |
-| 65 | Capstone review depth pass pending |
 | 1–30 | Foundations and core depth pass pending |
 
 ## Validation contract
