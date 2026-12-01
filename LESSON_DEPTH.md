@@ -80,6 +80,8 @@ The Chapter 54 audit aligned the simulation timeline with its reported duration 
 | --- | --- |
 | 3–30 | Foundations and core depth pass pending |
 
+Chapter 2 audit added a combined-failure regression: when an oversized packet also expires at the forwarding router, the trace reports Time Exceeded before the egress MTU check. See [RFC 1812 §5.2.1](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.1) and [RFC 8200 §3](https://www.rfc-editor.org/rfc/rfc8200.html#section-3).
+
 ## Validation contract
 
 Run `node tests-depth.cjs`. For every installed depth record, the validator requires:

@@ -9,6 +9,14 @@ const run=s=>vm.runInContext(s,c),{MODEL,Learning,APPLIED,pairedBootstrap,benchm
 {const r=MODEL.encapsulation.compute({payload:1400,ipv6:false,pathMtu:1280,ttl:64}),last=r.events.at(-1).state;assert.equal(last.failureGate,'PATH_MTU');assert.equal(last.IPPacketOctets,1462);assert.equal(last.ICMP,'ICMP Type 3 Code 4; next-hop MTU 1280');assert.equal(last.serverObserved,false);assert.equal(r.events.length,5);}
 {const r=MODEL.encapsulation.compute({payload:48,ipv6:false,pathMtu:1500,ttl:1}),last=r.events.at(-1).state;assert.equal(last.failureGate,'FORWARDING_LIFETIME');assert.equal(last.TTL,'1→0');assert.equal(last.outgoingFrameCreated,false);}
 {const r=MODEL.encapsulation.compute({payload:48,ipv6:true,pathMtu:1500,ttl:64});assert.equal(r.events[2].state.IPPacketOctets,130);assert.equal(r.events[3].state.EtherType,'0x86DD');assert.equal(r.events[4].state['Hop Limit'],'64→63');assert.equal(r.events[4].state.IPv4HeaderChecksum,'not present');}
+for (const ipv6 of [false, true]) {
+ const trace = MODEL.encapsulation.compute({payload:1400, ipv6, pathMtu:1280, ttl:1});
+ const failure = trace.events.at(-1).state;
+ assert.equal(failure.failureGate, 'FORWARDING_LIFETIME');
+ assert.equal(failure.ICMP, ipv6 ? 'ICMPv6 Type 3 Code 0 Time Exceeded' : 'ICMP Type 11 Code 0 Time Exceeded');
+ assert.equal(failure.serverObserved, false);
+ assert.equal(failure.outgoingFrameCreated, false);
+}
 assert.equal(pairedBootstrap([2,3,4,5,6],[1,2,3,4,5]).low,1);assert.equal(pairedBootstrap([2,3,4,5,6],[1,2,3,4,5]).high,1);assert.throws(()=>pairedBootstrap([1],[2]));
 assert.equal(benchmarkStats([1,9],1000000).aggregateMbps,1.6);
 for(const loss of [true,false])for(const quic of [true,false]){const r=MODEL.quic.compute({loss,quic});assert.equal(r.events.some(e=>e.title.en==='Recovery completes'),loss);assert.equal(r.events[2].state.B,loss&&!quic?'BLOCKED':'DELIVERED');if(!loss)assert(!r.events.at(-1).detail.en.includes('retransmitted'));}

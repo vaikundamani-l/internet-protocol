@@ -13,6 +13,8 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 2 audit corrected the forwarding-lifetime check for packets that also exceed the egress MTU. The regression covers IPv4 and IPv6 Time Exceeded and confirms the server sees no packet.
+
 - Chapter 2 now separates conceptual layers from actual protocol data units, calculates HTTP→TLS→TCP→IP→Ethernet sizes, traces endpoint and hop-local field scope, and treats decapsulation as ordered validation/demultiplexing. Its HTTPS visualization declares connection prerequisites, exposes all seven conceptual transformations, performs a concrete router Layer-2/FCS rewrite and forwarding-lifetime change, decapsulates at the server, and returns an HTTP 200 response; MTU and TTL/Hop Limit branches stop at the correct gate with observable ICMP state.
 - The next pending foundation depth task is Chapter 3.
 
