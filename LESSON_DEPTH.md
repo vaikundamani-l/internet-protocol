@@ -8,6 +8,7 @@ The base course still contains all 65 bilingual chapters. A chapter is marked **
 
 | Chapters | Subject | Added depth per chapter | Status |
 | --- | --- | --- | --- |
+| 1 | Internet origins: statistical multiplexing, ARPANET/NCP, internetwork gateways, the 1983 IP/TCP migration and the Web/application boundary | 4 extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 solved exercises, mechanism/failure visualization | Depth complete and validated |
 | 31–65 | Addressing, link, switched-topology, IPv6 translation, TCP, routing, MPLS, DNS, browser protocol security, TLS, VXLAN/EVPN/SDN, cloud VPC/load-balancer, Kubernetes, mobile/satellite/constrained-IoT, network automation/observability engineering, framed TCP projects, authenticated resumable sharing, evidence-first endpoint diagnostics, two-router stateful forwarding, reproducible TCP benchmark research, SSH/SFTP host-key lifecycle, authenticated mail delivery, NTP/PTP timing uncertainty, SNMP/syslog/streaming-telemetry evidence, WebSocket/SSE/WebRTC connectivity, local discovery, PPP/PPPoE/GRE encapsulation, FTP/FTPS/TFTP/SCTP service protocols, TCP engineering, DNS resolver engineering and operational OSPF/BGP routing | 3 or more extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 or more solved exercises, cross-topic connections | Depth complete and validated |
 
 Chapter 44's follow-up audit verified the depth contract and corrected the visualization so the EVPN Type 2 advertisement travels from the remote VTEP to the ingress VTEP and final decapsulation terminates at the remote VTEP/host. Reduced-motion, Tamil narration, mobile overflow and accessibility now have chapter-specific browser regression coverage.
@@ -76,7 +77,7 @@ The Chapter 54 audit aligned the simulation timeline with its reported duration 
 
 | Chapters | Status |
 | --- | --- |
-| 1–30 | Foundations and core depth pass pending |
+| 2–30 | Foundations and core depth pass pending |
 
 ## Validation contract
 

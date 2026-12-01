@@ -3,6 +3,15 @@ const AxeBuilder=require('@axe-core/playwright').default;
 test('actual crypto roundtrip and tamper rejection',async({page})=>{
  await page.goto('/#lesson-43');await page.locator('#tab-simulation').click();await page.locator('#crypto-run').click();await expect(page.locator('#crypto-result')).toContainText('Changed ciphertext was rejected');await expect(page.locator('#crypto-result')).not.toContainText('FAIL');await expect(page.locator('#crypto-result td').filter({hasText:'PASS'})).toHaveCount(3);
 });
+test('Internet history journey teaches mechanism boundaries and failures bilingually',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/#lesson-1');await expect(page.locator('[data-depth-chapter="1"]')).toContainText('Packet switching shares capacity');await page.locator('#tab-simulation').click();await expect(page.locator('#visual animateMotion')).toHaveCount(0);
+ await page.locator('#control-era').selectOption('1969');await page.locator('#control-failure').check();await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('QUEUE_CAPACITY');await expect(page.locator('#stateTable')).toContainText('droppedPackets');
+ await page.locator('#control-era').selectOption('1974');await page.locator('#control-failure').uncheck();await page.locator('[data-event="1"]').click();await expect(page.locator('#stateTable')).toContainText('network B / host 4');await expect(page.locator('#stateTable')).toContainText('network B radio packet');
+ await page.locator('#control-era').selectOption('1983');await page.locator('#control-failure').check();await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('PROTOCOL_COMPATIBILITY');await expect(page.locator('#stateTable')).toContainText('DOWN');
+ await page.locator('#control-era').selectOption('1990');await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('503');await expect(page.locator('#stateTable')).toContainText('InternetDown');
+ await page.locator('#quickLanguage').click();await expect(page.locator('html')).toHaveAttribute('lang','ta');await expect(page.locator('#stepDetail')).toContainText(/[஀-௿]/);await expect(page.locator('#stateTable')).toContainText('WEB_APPLICATION');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
+});
 test('TLS journey exposes 0-RTT replay and 425 retry branches',async({page})=>{
  await page.goto('/#lesson-43');await page.locator('#tab-simulation').click();
  await page.locator('#control-mode').selectOption('resume');await page.locator('#control-early').check();await page.locator('#control-safe').uncheck();
