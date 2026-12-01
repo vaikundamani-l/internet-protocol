@@ -13,10 +13,12 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
-- Chapter 1 now distinguishes statistical multiplexing from capacity, ARPANET/NCP from internetworking, the RFC 801 transition from a single invention date, and the Web from the Internet service beneath it. Two calculated/diagnostic worked cases, two evidence-led investigations and three solved bilingual exercises pass the depth contract. Its visualization now branches across 1969 packet queueing, the 1974 gateway boundary, the 1983 NCP/IP-TCP relay migration and the 1990 Web application boundary with mechanism-specific failure evidence.
-- The next pending foundation depth task is Chapter 2.
+- Chapter 2 now separates conceptual layers from actual protocol data units, calculates HTTP→TLS→TCP→IP→Ethernet sizes, traces endpoint and hop-local field scope, and treats decapsulation as ordered validation/demultiplexing. Its HTTPS visualization declares connection prerequisites, exposes all seven conceptual transformations, performs a concrete router Layer-2/FCS rewrite and forwarding-lifetime change, decapsulates at the server, and returns an HTTP 200 response; MTU and TTL/Hop Limit branches stop at the correct gate with observable ICMP state.
+- The next pending foundation depth task is Chapter 3.
 
-- Chapter 65 audit corrected the failure cost to 9 consistently and now traces the selected Ethernet links through destination receipt. Echo Reply remains a separate observation. The foundation depth pass has now moved through Chapter 1 and resumes at Chapter 2.
+- Chapter 1 now distinguishes statistical multiplexing from capacity, ARPANET/NCP from internetworking, the RFC 801 transition from a single invention date, and the Web from the Internet service beneath it. Two calculated/diagnostic worked cases, two evidence-led investigations and three solved bilingual exercises pass the depth contract. Its visualization now branches across 1969 packet queueing, the 1974 gateway boundary, the 1983 NCP/IP-TCP relay migration and the 1990 Web application boundary with mechanism-specific failure evidence.
+
+- Chapter 65 audit corrected the failure cost to 9 consistently and now traces the selected Ethernet links through destination receipt. Echo Reply remains a separate observation. The foundation depth pass has now moved through Chapter 2 and resumes at Chapter 3.
 
 - Chapters 31–65 now have extended bilingual theory, worked examples, troubleshooting investigations and solved exercises.
 - Chapter 65 now joins OSPF Hello/LSA evidence, calculated SPF paths, RIB/FIB and ARP state, packet forwarding and exact BGP prefix policy. Its model exposes the B–D withdrawal, alternate calculated path, per-hop Layer-2 rewrite, TTL change, permitted /32 and offered denied sibling.
