@@ -17,6 +17,31 @@ for (const ipv6 of [false, true]) {
  assert.equal(failure.serverObserved, false);
  assert.equal(failure.outgoingFrameCreated, false);
 }
+{
+ const trace=MODEL.queue.compute({rate:12,capacity:10,buffer:250,packet:1500,ecn:true});
+ assert.equal(trace.events[2].state.queueBytes,125000);
+ assert.equal(trace.events[2].state.queueDelayMs,100);
+ assert.equal(trace.events[3].state.loadedRTTMs,120.16);
+ assert.equal(trace.events[4].state.ECN,'ECT(0)→CE');
+ assert.equal(trace.events[5].state.TCPFlags,'ACK,ECE');
+ assert.equal(trace.events[5].state.senderResponse,'CWR');
+ assert.equal(trace.events.at(-1).state.queueAfterBytes,0);
+ assert.equal(trace.events.at(-1).state.delivered,true);
+}
+{
+ const trace=MODEL.queue.compute({rate:12,capacity:10,buffer:250,packet:1500,ecn:false});
+ const failure=trace.events.at(-1).state;
+ assert.equal(failure.failureGate,'DROP_TAIL_OVERFLOW');
+ assert.equal(failure.droppedBytes,25000);
+ assert.equal(failure.droppedPackets,17);
+ assert.equal(failure.queueBytes,256000);
+ assert.equal(failure.retransmissionRequired,true);
+}
+{
+ const trace=MODEL.queue.compute({rate:8,capacity:10,buffer:250,packet:1500,ecn:true});
+ assert.equal(trace.events.at(-1).state.congestionSignal,'NONE');
+ assert.equal(trace.events.at(-1).state.loadedRTTMs,20.16);
+}
 assert.equal(pairedBootstrap([2,3,4,5,6],[1,2,3,4,5]).low,1);assert.equal(pairedBootstrap([2,3,4,5,6],[1,2,3,4,5]).high,1);assert.throws(()=>pairedBootstrap([1],[2]));
 assert.equal(benchmarkStats([1,9],1000000).aggregateMbps,1.6);
 for(const loss of [true,false])for(const quic of [true,false]){const r=MODEL.quic.compute({loss,quic});assert.equal(r.events.some(e=>e.title.en==='Recovery completes'),loss);assert.equal(r.events[2].state.B,loss&&!quic?'BLOCKED':'DELIVERED');if(!loss)assert(!r.events.at(-1).detail.en.includes('retransmitted'));}
