@@ -253,7 +253,133 @@ MODEL.quic={name:pair('TCP versus QUIC stream delivery','TCP மற்றும�
  return{nodes:['Stream A','Transport','Stream B'],events:e,limit:pair('Conceptual delivery model: when loss is selected, B1 arrives separately from A1. QUIC streams sharing a lost packet are affected together. Shared flow/congestion limits and application/header dependencies can still block work.','இது conceptual delivery model; loss தேர்ந்தால் A1-இலிருந்து தனியாக B1 வருகிறது. ஒரே தொலைந்த QUIC packet-ல் உள்ள streams அனைத்தும் பாதிக்கப்படும். Shared flow/congestion வரம்புகள், application/header dependencies வேலையைத் தடுக்கலாம்.')};
 }};
 MODEL.firewall={name:pair('Stateful policy evaluation','Stateful policy மதிப்பீடு'),controls:[num('port','Destination TCP port','Destination TCP port',443,1,65535),bool('established','Packet belongs to allowed established flow','அனுமதிக்கப்பட்ட established flow-ன் packet'),bool('allowSSH','Allow new SSH connections','புதிய SSH connections அனுமதிக்க')],compute(p){const port=+p.port,allow=p.established||port===443||(port===22&&p.allowSSH),rule=p.established?'ESTABLISHED':port===443?'ALLOW TCP 443':port===22&&p.allowSSH?'ALLOW TCP 22':'DEFAULT DROP';return{nodes:['Untrusted source','Policy engine','Service'],events:[event('Inspect packet context','Packet context பார்க்கப்படுகிறது','Rules evaluate protocol, port and state; NAT translation is a separate function.','Rules protocol, port, state பார்க்கின்றன; NAT translation தனி வேலை.',0,1,{protocol:'TCP',destinationPort:port,established:p.established}),event(rule,rule,allow?'The first applicable allow rule permits the traffic in this simplified ordered policy.':'No allow rule matches. Default policy drops the packet.',allow?'இந்த simplified ordered policy-ல் பொருந்தும் allow rule traffic அனுமதிக்கிறது.':'Allow rule பொருந்தவில்லை; default policy packet drop செய்கிறது.',1,allow?2:1,{decision:allow?'ALLOW':'DROP',rule},!allow)],columns:['Order','Match','Action'],rows:[['1','ESTABLISHED','ALLOW'],['2','TCP dst=443','ALLOW'],['3',p.allowSSH?'TCP dst=22':'disabled',p.allowSSH?'ALLOW':'—'],['4','otherwise','DROP']],limit:pair('Teaching rule set only; not a full conntrack engine, TCP-state validator or deployed firewall.','இது teaching rule set மட்டும்; முழு conntrack engine, TCP state validator அல்லது deployed firewall அல்ல.')};}};
-MODEL.switch={name:pair('Switch source learning and flooding','Switch source learning மற்றும் flooding'),controls:[bool('known','Destination already learned','Destination ஏற்கெனவே கற்றுக்கொள்ளப்பட்டது'),bool('different','Hosts are in different VLANs','Hosts வெவ்வேறு VLAN-ல் உள்ளன')],compute(p){const e=[event('Learn source on ingress','Ingress-ல் source கற்கப்படுகிறது','Frame from A teaches MAC A → port 1 inside VLAN 10.','A-வின் frame மூலம் VLAN 10-ல் MAC A → port 1 கற்றுக்கொள்ளப்படுகிறது.',0,1,{learned:'A → port 1',VLAN:10})];if(p.different)e.push(event('VLAN boundary','VLAN எல்லை','B is in VLAN 20. A layer-2 switch does not bridge this frame into that VLAN; inter-VLAN communication needs routing.','B VLAN 20-ல் உள்ளது. Layer-2 switch frame-ஐ அந்த VLAN-க்கு bridge செய்யாது; routing தேவை.',1,1,{forwarded:false},true));else e.push(event(p.known?'Known unicast':'Unknown unicast flooding',p.known?'Known unicast அனுப்பப்படுகிறது':'Unknown unicast flood செய்யப்படுகிறது',p.known?'Destination B is associated with port 2; send there.':'Flood eligible ports in VLAN 10 except the ingress port. Do not flood every VLAN.',p.known?'Destination B port 2-ல் உள்ளது; அங்கே அனுப்பப்படுகிறது.':'Ingress port தவிர VLAN 10-ன் eligible ports-க்கு flood செய்யப்படும்; எல்லா VLAN-க்கும் அல்ல.',1,2,{action:p.known?'port 2':'VLAN 10 flood'}),event('Reply learns B','Reply மூலம் B கற்கப்படுகிறது','The reply source address teaches B → port 2.','Reply source address மூலம் B → port 2 கற்றுக்கொள்ளப்படுகிறது.',2,1,{learned:'B → port 2'}));return{nodes:['Host A / port 1','Switch','Host B / port 2'],events:e,columns:['MAC','Port','VLAN'],rows:[['A','1','10'],...(p.known?[['B','2',p.different?'20':'10']]:[])]};}};
+MODEL.switch={
+ name:pair('Ethernet learning, flooding, moves and loops','Ethernet learning, flooding, moves மற்றும் loops'),
+ controls:[
+  bool('known','B is already in the VLAN 10 FDB','B ஏற்கெனவே VLAN 10 FDB-ல் உள்ளது'),
+  bool('different','B is attached in VLAN 20','B VLAN 20-ல் attach ஆகியுள்ளது'),
+  bool('move','B moves from port 2 to port 3','B port 2-லிருந்து port 3-க்கு move ஆகிறது'),
+  bool('loop','An unblocked Layer-2 loop returns a flood','Unblocked Layer-2 loop flood-ஐத் திருப்புகிறது')
+ ],
+ compute(p){
+  const macA='02:00:00:00:00:0a';
+  const macB='02:00:00:00:00:0b';
+  const broadcast='ff:ff:ff:ff:ff:ff';
+  const loop=!!p.loop;
+  const nodes=['Host A / port 1','Learning switch','Host B / port 2','Host C / port 3'];
+  const events=[
+   event(loop?'Accept an ARP broadcast on port 1':'Accept an IPv4 unicast on port 1',
+    loop?'Port 1-ல் ARP broadcast-ஐ accept செய்தல்':'Port 1-ல் IPv4 unicast-ஐ accept செய்தல்',
+    loop
+     ?'The switch validates the ingress transmission and classifies the untagged frame into VLAN 10. The ARP request uses the Ethernet broadcast destination and has no IP TTL.'
+     :'The switch validates the ingress transmission and classifies the untagged frame into VLAN 10. Ethernet names the local endpoints while EtherType 0x0800 selects IPv4.',
+    loop
+     ?'Switch ingress transmission-ஐ validate செய்து untagged frame-ஐ VLAN 10-க்கு classify செய்கிறது. ARP request Ethernet broadcast destination பயன்படுத்துகிறது; IP TTL இல்லை.'
+     :'Switch ingress transmission-ஐ validate செய்து untagged frame-ஐ VLAN 10-க்கு classify செய்கிறது. Ethernet local endpoints-ஐ பெயரிடுகிறது; EtherType 0x0800 IPv4-ஐ select செய்கிறது.',
+    0,1,{
+     timeMs:0,ingressPort:1,ingressClassification:'untagged→PVID 10',VLAN:10,
+     destinationMAC:loop?broadcast:macB,sourceMAC:macA,
+     EtherType:loop?'0x0806 ARP':'0x0800 IPv4',FCSValid:true,
+     IPv4:loop?'not present':'192.0.2.10→192.0.2.20',
+     TCP:loop?'not present':'51514→443',IPv4TTL:loop?'not present':64
+    }),
+   event('Learn the source in the VLAN-scoped FDB','VLAN-scoped FDB-ல் source-ஐ learn செய்தல்',
+    'Source learning records the observed source MAC on its ingress port with VLAN 10. Destination lookup is a separate operation.',
+    'Source learning observed source MAC-ஐ ingress port மற்றும் VLAN 10 உடன் record செய்கிறது. Destination lookup separate operation.',
+    0,1,{timeMs:0.02,FDBKey:`${macA}, VLAN 10`,entryType:'dynamic',port:1,sourceLearned:true})
+  ];
+  let rows;
+  let delivered=false;
+  let outcome;
+  if(loop){
+   events.push(
+    event('Flood the broadcast inside VLAN 10','VLAN 10-க்குள் broadcast-ஐ flood செய்தல்',
+     'The switch emits copies on forwarding ports 2 and 3 and excludes ingress port 1. Each egress transmission generates its own FCS; the ARP fields and endpoint MAC values are preserved.',
+     'Switch forwarding ports 2, 3-ல் copies emit செய்து ingress port 1-ஐ exclude செய்கிறது. ஒவ்வொரு egress transmission-மும் own FCS generate செய்கிறது; ARP fields மற்றும் endpoint MAC values preserve ஆகின்றன.',
+     1,2,{timeMs:0.04,egressPorts:[2,3],copies:2,destinationMAC:broadcast,sourceMAC:macA,ARP:'Who has 192.0.2.20? Tell 192.0.2.10',egressFCSGenerated:true}),
+    event('Receive a returned copy and move the source entry','Returned copy பெற்று source entry-ஐ move செய்தல்',
+     'The unblocked parallel path returns the same flooded frame on port 3. Learning now moves source A from port 1 to port 3 even though the host did not move.',
+     'Unblocked parallel path அதே flooded frame-ஐ port 3-ல் திருப்புகிறது. Host move ஆகாதபோதும் learning source A-ஐ port 1-லிருந்து port 3-க்கு move செய்கிறது.',
+     3,1,{timeMs:0.08,frameIdentity:'same ARP request copy',FDBKey:`${macA}, VLAN 10`,FDBMove:'port 1→port 3',MACFlap:true}),
+    event('Reflood without a hop limit','Hop limit இல்லாமல் மீண்டும் flood செய்தல்',
+     'The returned broadcast is replicated again. Ordinary Ethernet supplies no bridge-decremented TTL, so copies can recur, consume capacity and keep the FDB unstable until loop control blocks a path.',
+     'Returned broadcast மீண்டும் replicate ஆகிறது. Ordinary Ethernet-ல் bridge decrement செய்யும் TTL இல்லை; ஆகவே loop control ஒரு path-ஐ block செய்யும் வரை copies recur ஆகி capacity consume செய்து FDB-ஐ unstable ஆக வைத்திருக்கும்.',
+     1,0,{timeMs:0.1,failureGate:'L2_FORWARDING_LOOP',egressPorts:[1,2],copyGeneration:2,EthernetHopLimit:'absent',broadcastCopiesIncreasing:true,FDBStable:false,delivered:false},true)
+   );
+   rows=[[macA,'3 (flapping)','10','dynamic'],[macB,p.known?'2':'unknown','10',p.known?'dynamic':'absent']];
+   outcome='L2_FORWARDING_LOOP';
+  }else if(p.different){
+   events.push(
+    event('Miss B in the VLAN 10 FDB','VLAN 10 FDB-ல் B miss ஆகிறது',
+     'An entry for the same MAC in VLAN 20 is a different forwarding key. Port 2 is not eligible for this VLAN 10 frame.',
+     'அதே MAC-க்கு VLAN 20-ல் உள்ள entry வேறு forwarding key. இந்த VLAN 10 frame-க்கு port 2 eligible அல்ல.',
+     1,1,{timeMs:0.04,lookupKey:`${macB}, VLAN 10`,lookup:'MISS',otherEntry:`${macB}, VLAN 20→port 2`,port2Eligible:false}),
+    event('Flood only eligible VLAN 10 ports','Eligible VLAN 10 ports-க்கு மட்டும் flood செய்தல்',
+     'Only port 3 is an eligible egress in this bounded topology. B on port 2 receives no copy. Crossing to VLAN 20 requires a routed path with a next-hop MAC.',
+     'இந்த bounded topology-ல் port 3 மட்டும் eligible egress. Port 2-ல் உள்ள B copy பெறாது. VLAN 20-க்கு செல்ல next-hop MAC கொண்ட routed path தேவை.',
+     1,3,{timeMs:0.06,failureGate:'VLAN_FORWARDING_DOMAIN',egressPorts:[3],port2Copy:false,interVLANRoutingRequired:true,IPv4TTL:64,delivered:false},true)
+   );
+   rows=[[macA,'1','10','dynamic'],[macB,'2','20','dynamic']];
+   outcome='VLAN_FORWARDING_DOMAIN';
+  }else if(p.move){
+   events.push(
+    event('Observe B as a source on port 3','B source-ஐ port 3-ல் observe செய்தல்',
+     'B transmits after moving. The dynamic FDB key for B in VLAN 10 changes from port 2 to port 3.',
+     'B move ஆனபின் transmit செய்கிறது. VLAN 10-ல் B-க்கான dynamic FDB key port 2-லிருந்து port 3-க்கு மாறுகிறது.',
+     3,1,{timeMs:1,FDBKey:`${macB}, VLAN 10`,entryType:'dynamic',FDBMove:'port 2→port 3',sourceFrameObserved:true}),
+    event('Forward the next A-to-B frame to port 3','அடுத்த A-to-B frame-ஐ port 3-க்கு forward செய்தல்',
+     'Destination lookup uses the refreshed entry. The switch preserves both endpoint MAC values, IPv4 addresses, TCP ports and TTL while generating the egress transmission FCS.',
+     'Destination lookup refreshed entry-ஐ பயன்படுத்துகிறது. Switch endpoint MAC values, IPv4 addresses, TCP ports, TTL அனைத்தையும் preserve செய்து egress transmission FCS-ஐ generate செய்கிறது.',
+     1,3,{timeMs:1.02,lookup:'HIT',egressPort:3,sourceMAC:macA,destinationMAC:macB,IPv4:'192.0.2.10→192.0.2.20',TCP:'51514→443',IPv4TTL:'64→64',MACRewritten:false,egressFCSGenerated:true,delivered:true})
+   );
+   rows=[[macA,'1','10','dynamic'],[macB,'3','10','dynamic']];
+   delivered=true;
+   outcome='MOVED_TO_PORT_3';
+  }else if(p.known){
+   events.push(
+    event('Forward a known unicast to port 2','Known unicast-ஐ port 2-க்கு forward செய்தல்',
+     'The VLAN-scoped destination lookup hits B on port 2. No copy is emitted on port 3.',
+     'VLAN-scoped destination lookup port 2-ல் B-ஐ hit செய்கிறது. Port 3-ல் copy emit ஆகாது.',
+     1,2,{timeMs:0.04,lookupKey:`${macB}, VLAN 10`,lookup:'HIT',egressPorts:[2],port3Copy:false,sourceMAC:macA,destinationMAC:macB,IPv4TTL:'64→64',MACRewritten:false,egressFCSGenerated:true}),
+    event('Accept B reply and refresh its source entry','B reply-ஐ accept செய்து source entry-ஐ refresh செய்தல்',
+     'B replies from port 2. Its source refreshes B→port 2, and known destination A sends the response only to port 1.',
+     'B port 2-லிருந்து reply செய்கிறது. அதன் source B→port 2-ஐ refresh செய்கிறது; known destination A response-ஐ port 1-க்கு மட்டும் அனுப்புகிறது.',
+     2,0,{timeMs:0.2,replySourceMAC:macB,replyDestinationMAC:macA,FDBRefresh:`${macB}, VLAN 10→port 2`,replyEgressPort:1,TCP:'443→51514',delivered:true})
+   );
+   rows=[[macA,'1','10','dynamic'],[macB,'2','10','dynamic']];
+   delivered=true;
+   outcome='KNOWN_UNICAST';
+  }else{
+   events.push(
+    event('Flood the unknown unicast','Unknown unicast-ஐ flood செய்தல்',
+     'B is absent from the VLAN 10 FDB, so the switch emits copies on ports 2 and 3. B accepts its addressed copy; C filters its copy.',
+     'VLAN 10 FDB-ல் B இல்லை; ஆகவே switch ports 2, 3-ல் copies emit செய்கிறது. B addressed copy-ஐ accept செய்கிறது; C தனது copy-ஐ filter செய்கிறது.',
+     1,2,{timeMs:0.04,lookupKey:`${macB}, VLAN 10`,lookup:'MISS',egressPorts:[2,3],copies:2,port2Receiver:'ACCEPT',port3Receiver:'FILTER',IPv4TTL:'64→64',egressFCSGenerated:true}),
+    event('Learn B from the reply and direct it to A','Reply மூலம் B-ஐ learn செய்து A-க்கு direct செய்தல்',
+     'The reply source installs B→port 2. Destination A is already known on port 1, so the response is not flooded.',
+     'Reply source B→port 2-ஐ install செய்கிறது. Destination A ஏற்கெனவே port 1-ல் known; ஆகவே response flood ஆகாது.',
+     2,0,{timeMs:0.2,FDBLearn:`${macB}, VLAN 10→port 2`,replyEgressPorts:[1],TCP:'443→51514',replyFlooded:false}),
+    event('Use directed forwarding for the next request','அடுத்த request-க்கு directed forwarding பயன்படுத்துதல்',
+     'Both dynamic locations are now known. The next A→B frame uses port 2 only and keeps the endpoint Ethernet/IP/TCP fields unchanged.',
+     'இப்போது இரண்டு dynamic locations-மும் known. அடுத்த A→B frame port 2 மட்டும் பயன்படுத்தி endpoint Ethernet/IP/TCP fields-ஐ unchanged ஆக வைத்திருக்கும்.',
+     1,2,{timeMs:1,lookup:'HIT',egressPorts:[2],sourceMAC:macA,destinationMAC:macB,IPv4:'192.0.2.10→192.0.2.20',TCP:'51514→443',IPv4TTL:'64→64',MACRewritten:false,delivered:true})
+   );
+   rows=[[macA,'1','10','dynamic'],[macB,'2','10','dynamic']];
+   delivered=true;
+   outcome='LEARNED_AFTER_FLOOD';
+  }
+  return{
+   nodes,events,
+   columns:['MAC','Port','VLAN','Entry'],
+   rows,
+   metrics:[['Outcome',outcome],['A location',rows[0][1]],['Delivered',String(delivered)]],
+   limit:pair(
+    'One transparent bridge with access-port VLAN classification and illustrative timestamps. Frame corruption, cut-through timing, multicast snooping, link aggregation, port security, hardware offload and full STP elections are outside this bounded trace.',
+    'Access-port VLAN classification மற்றும் illustrative timestamps கொண்ட ஒரு transparent bridge. Frame corruption, cut-through timing, multicast snooping, link aggregation, port security, hardware offload, full STP elections இந்த bounded trace-க்கு வெளியே.'
+   )
+  };
+ }
+};
 MODEL.vlan={...MODEL.switch,name:pair('VLAN broadcast-domain experiment','VLAN broadcast-domain பரிசோதனை')};
 MODEL.encapsulation={name:pair('HTTPS encapsulation, routed rewrite and decapsulation','HTTPS encapsulation, routed rewrite மற்றும் decapsulation'),controls:[num('payload','HTTP request octets','HTTP request octets',48,1,1400),bool('ipv6','Use IPv6 base header','IPv6 base header பயன்படுத்த'),num('pathMtu','Router egress IP MTU','Router egress IP MTU',1500,1280,1500),num('ttl','Initial TTL / Hop Limit','Initial TTL / Hop Limit',64,1,64)],compute(p){
  const app=+p.payload,ipHeader=p.ipv6?40:20,tlsBody=app+1+16,tlsRecord=tlsBody+5,tcpSegment=tlsRecord+20,ipPacket=tcpSegment+ipHeader,frame=14+ipPacket+4,wireOccupancy=frame+8+12;

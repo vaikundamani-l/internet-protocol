@@ -42,6 +42,50 @@ for (const ipv6 of [false, true]) {
  assert.equal(trace.events.at(-1).state.congestionSignal,'NONE');
  assert.equal(trace.events.at(-1).state.loadedRTTMs,20.16);
 }
+{
+ const trace=MODEL.switch.compute({known:false,different:false,move:false,loop:false});
+ assert.equal(trace.events[0].state.sourceMAC,'02:00:00:00:00:0a');
+ assert.equal(trace.events[0].state.destinationMAC,'02:00:00:00:00:0b');
+ assert.equal(trace.events[0].state.EtherType,'0x0800 IPv4');
+ assert.equal(trace.events[1].state.FDBKey,'02:00:00:00:00:0a, VLAN 10');
+ assert.deepEqual(Array.from(trace.events[2].state.egressPorts),[2,3]);
+ assert.equal(trace.events[2].state.port3Receiver,'FILTER');
+ assert.equal(trace.events[3].state.replyFlooded,false);
+ assert.equal(trace.events.at(-1).state.IPv4TTL,'64→64');
+ assert.equal(trace.events.at(-1).state.delivered,true);
+}
+{
+ const trace=MODEL.switch.compute({known:true,different:false,move:false,loop:false});
+ assert.equal(trace.events[2].state.lookup,'HIT');
+ assert.deepEqual(Array.from(trace.events[2].state.egressPorts),[2]);
+ assert.equal(trace.events[2].state.port3Copy,false);
+ assert.equal(trace.events.at(-1).state.delivered,true);
+}
+{
+ const trace=MODEL.switch.compute({known:true,different:true,move:false,loop:false});
+ const failure=trace.events.at(-1).state;
+ assert.equal(trace.events[2].state.lookup,'MISS');
+ assert.equal(trace.events[2].state.otherEntry,'02:00:00:00:00:0b, VLAN 20→port 2');
+ assert.equal(failure.failureGate,'VLAN_FORWARDING_DOMAIN');
+ assert.equal(failure.port2Copy,false);
+}
+{
+ const trace=MODEL.switch.compute({known:true,different:false,move:true,loop:false});
+ assert.equal(trace.events[2].state.FDBMove,'port 2→port 3');
+ assert.equal(trace.events.at(-1).state.egressPort,3);
+ assert.equal(trace.events.at(-1).state.MACRewritten,false);
+ assert.equal(trace.events.at(-1).state.delivered,true);
+}
+{
+ const trace=MODEL.switch.compute({known:false,different:false,move:false,loop:true});
+ const failure=trace.events.at(-1).state;
+ assert.equal(trace.events[0].state.EtherType,'0x0806 ARP');
+ assert.deepEqual(Array.from(trace.events[2].state.egressPorts),[2,3]);
+ assert.equal(trace.events[3].state.FDBMove,'port 1→port 3');
+ assert.equal(failure.failureGate,'L2_FORWARDING_LOOP');
+ assert.equal(failure.EthernetHopLimit,'absent');
+ assert.equal(failure.FDBStable,false);
+}
 assert.equal(pairedBootstrap([2,3,4,5,6],[1,2,3,4,5]).low,1);assert.equal(pairedBootstrap([2,3,4,5,6],[1,2,3,4,5]).high,1);assert.throws(()=>pairedBootstrap([1],[2]));
 assert.equal(benchmarkStats([1,9],1000000).aggregateMbps,1.6);
 for(const loss of [true,false])for(const quic of [true,false]){const r=MODEL.quic.compute({loss,quic});assert.equal(r.events.some(e=>e.title.en==='Recovery completes'),loss);assert.equal(r.events[2].state.B,loss&&!quic?'BLOCKED':'DELIVERED');if(!loss)assert(!r.events.at(-1).detail.en.includes('retransmitted'));}

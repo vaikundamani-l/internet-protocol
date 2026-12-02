@@ -13,13 +13,14 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 4 now separates frame acceptance, VLAN-scoped source learning, destination lookup, egress eligibility and receiver acceptance. It calculates minimum-frame padding, follows unknown-to-known unicast, MAC moves and aging, and diagnoses stale static FDB state and Layer-2 loops. Its visualization exposes real MAC/IP/TCP/ARP fields, ingress classification, FDB keys, per-port copies, preserved IPv4 TTL, regenerated egress FCS, VLAN isolation, MAC flapping and a no-hop-limit loop failure.
+- The next pending foundation depth task is Chapter 5.
+
 - Chapter 3 now distinguishes capacity, offered load, throughput and application goodput at explicit counting boundaries; calculates store-and-forward serialization and queue growth; and separates RTT, one-way delay, propagation, processing and delay variation. Its visualization follows concrete bulk TCP and interactive UDP tuples through a 10 Mbit/s bottleneck, exposes queue bytes and loaded RTT, then branches into ECN CE/ECE/CWR feedback and queue drain or finite drop-tail overflow.
-- The next pending foundation depth task is Chapter 4.
 
 - Chapter 2 audit corrected the forwarding-lifetime check for packets that also exceed the egress MTU. The regression covers IPv4 and IPv6 Time Exceeded and confirms the server sees no packet.
 
 - Chapter 2 now separates conceptual layers from actual protocol data units, calculates HTTP→TLS→TCP→IP→Ethernet sizes, traces endpoint and hop-local field scope, and treats decapsulation as ordered validation/demultiplexing. Its HTTPS visualization declares connection prerequisites, exposes all seven conceptual transformations, performs a concrete router Layer-2/FCS rewrite and forwarding-lifetime change, decapsulates at the server, and returns an HTTP 200 response; MTU and TTL/Hop Limit branches stop at the correct gate with observable ICMP state.
-- The next pending foundation depth task is Chapter 3.
 
 - Chapter 1 now distinguishes statistical multiplexing from capacity, ARPANET/NCP from internetworking, the RFC 801 transition from a single invention date, and the Web from the Internet service beneath it. Two calculated/diagnostic worked cases, two evidence-led investigations and three solved bilingual exercises pass the depth contract. Its visualization now branches across 1969 packet queueing, the 1974 gateway boundary, the 1983 NCP/IP-TCP relay migration and the 1990 Web application boundary with mechanism-specific failure evidence.
 
