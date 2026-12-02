@@ -266,7 +266,12 @@ MODEL.switch={
   const macB='02:00:00:00:00:0b';
   const broadcast='ff:ff:ff:ff:ff:ff';
   const loop=!!p.loop;
-  const nodes=['Host A / port 1','Learning switch','Host B / port 2','Host C / port 3'];
+  const nodes=[
+   'Host A / port 1',
+   'Learning switch',
+   loop?'Loop path / port 2':p.move&&!p.different?'Previous link / port 2':'Host B / port 2',
+   loop?'Loop return / port 3':p.move&&!p.different?'Host B / port 3':'Host C / port 3'
+  ];
   const events=[
    event(loop?'Accept an ARP broadcast on port 1':'Accept an IPv4 unicast on port 1',
     loop?'Port 1-ல் ARP broadcast-ஐ accept செய்தல்':'Port 1-ல் IPv4 unicast-ஐ accept செய்தல்',
@@ -294,8 +299,8 @@ MODEL.switch={
   if(loop){
    events.push(
     event('Flood the broadcast inside VLAN 10','VLAN 10-க்குள் broadcast-ஐ flood செய்தல்',
-     'The switch emits copies on forwarding ports 2 and 3 and excludes ingress port 1. Each egress transmission generates its own FCS; the ARP fields and endpoint MAC values are preserved.',
-     'Switch forwarding ports 2, 3-ல் copies emit செய்து ingress port 1-ஐ exclude செய்கிறது. ஒவ்வொரு egress transmission-மும் own FCS generate செய்கிறது; ARP fields மற்றும் endpoint MAC values preserve ஆகின்றன.',
+     'The switch emits copies on forwarding ports 2 and 3 and excludes ingress port 1. Follow the port 2 copy through the parallel path back to port 3. Each egress transmission generates an FCS and preserves the ARP fields and endpoint MAC values.',
+     'Switch forwarding ports 2, 3 வழியாக copies அனுப்புகிறது. Ingress port 1 விலக்கப்படுகிறது. Port 2 வழியாகச் சென்ற copy, parallel path வழியாக port 3-க்குத் திரும்புவதைக் கவனியுங்கள். ஒவ்வொரு egress transmission-லும் FCS உருவாக்கப்படுகிறது. ARP fields மற்றும் endpoint MAC values மாறுவதில்லை.',
      1,2,{timeMs:0.04,egressPorts:[2,3],copies:2,destinationMAC:broadcast,sourceMAC:macA,ARP:'Who has 192.0.2.20? Tell 192.0.2.10',egressFCSGenerated:true}),
     event('Receive a returned copy and move the source entry','Returned copy பெற்று source entry-ஐ move செய்தல்',
      'The unblocked parallel path returns the same flooded frame on port 3. Learning now moves source A from port 1 to port 3 even though the host did not move.',
@@ -374,8 +379,8 @@ MODEL.switch={
    rows,
    metrics:[['Outcome',outcome],['A location',rows[0][1]],['Delivered',String(delivered)]],
    limit:pair(
-    'One transparent bridge with access-port VLAN classification and illustrative timestamps. Frame corruption, cut-through timing, multicast snooping, link aggregation, port security, hardware offload and full STP elections are outside this bounded trace.',
-    'Access-port VLAN classification மற்றும் illustrative timestamps கொண்ட ஒரு transparent bridge. Frame corruption, cut-through timing, multicast snooping, link aggregation, port security, hardware offload, full STP elections இந்த bounded trace-க்கு வெளியே.'
+    'One transparent bridge with access-port VLAN classification and illustrative timestamps. The loop trace follows one returned copy across a collapsed parallel path. Frame corruption, cut-through timing, multicast snooping, link aggregation, port security, hardware offload and full STP elections are outside this trace.',
+    'Access-port VLAN classification மற்றும் விளக்கத்திற்கான timestamps உடன் ஒரு transparent bridge காட்டப்படுகிறது. Loop trace, சுருக்கமாகக் காட்டப்பட்ட parallel path வழியே திரும்பும் ஒரு copy-ஐப் பின்தொடர்கிறது. Frame corruption, cut-through timing, multicast snooping, link aggregation, port security, hardware offload மற்றும் முழு STP elections இதில் இடம்பெறவில்லை.'
    )
   };
  }

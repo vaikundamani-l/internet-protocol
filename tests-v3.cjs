@@ -71,6 +71,7 @@ for (const ipv6 of [false, true]) {
 }
 {
  const trace=MODEL.switch.compute({known:true,different:false,move:true,loop:false});
+ assert.equal(trace.nodes[3],'Host B / port 3');
  assert.equal(trace.events[2].state.FDBMove,'port 2→port 3');
  assert.equal(trace.events.at(-1).state.egressPort,3);
  assert.equal(trace.events.at(-1).state.MACRewritten,false);
@@ -78,6 +79,7 @@ for (const ipv6 of [false, true]) {
 }
 {
  const trace=MODEL.switch.compute({known:false,different:false,move:false,loop:true});
+ assert.deepEqual(Array.from(trace.nodes).slice(2),['Loop path / port 2','Loop return / port 3']);
  const failure=trace.events.at(-1).state;
  assert.equal(trace.events[0].state.EtherType,'0x0806 ARP');
  assert.deepEqual(Array.from(trace.events[2].state.egressPorts),[2,3]);

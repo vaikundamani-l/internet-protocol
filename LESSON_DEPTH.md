@@ -82,6 +82,8 @@ The Chapter 54 audit aligned the simulation timeline with its reported duration 
 | --- | --- |
 | 5–30 | Foundations and core depth pass pending |
 
+Chapter 4 audit corrected the simulation topology for MAC moves and Layer-2 loops. The moved host is labeled on port 3. The loop narration follows the copy sent through port 2 back into port 3.
+
 Chapter 2 audit added a combined-failure regression: when an oversized packet also expires at the forwarding router, the trace reports Time Exceeded before the egress MTU check. See [RFC 1812 §5.2.1](https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.1) and [RFC 8200 §3](https://www.rfc-editor.org/rfc/rfc8200.html#section-3).
 
 ## Validation contract
