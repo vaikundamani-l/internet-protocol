@@ -13,6 +13,9 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 5 now traces route-first next-hop selection, complete Ethernet/ARP request and reply fields, neighbor-cache state, queued IPv4 release, router Layer-2 replacement and TTL change. Its failure branches expose unanswered resolution and conflicting IPv4 ownership with concrete observable evidence.
+- The next pending foundation depth task is Chapter 6.
+
 - Chapter 4 audit aligned topology labels with the MAC move and loop scenarios and added regression checks for both paths.
 
 - Chapter 4 now separates frame acceptance, VLAN-scoped source learning, destination lookup, egress eligibility and receiver acceptance. It calculates minimum-frame padding, follows unknown-to-known unicast, MAC moves and aging, and diagnoses stale static FDB state and Layer-2 loops. Its visualization exposes real MAC/IP/TCP/ARP fields, ingress classification, FDB keys, per-port copies, preserved IPv4 TTL, regenerated egress FCS, VLAN isolation, MAC flapping and a no-hop-limit loop failure.

@@ -18,6 +18,37 @@ for (const ipv6 of [false, true]) {
  assert.equal(failure.outgoingFrameCreated, false);
 }
 {
+ const trace=MODEL.arp.compute({remote:true,cache:false,silent:false,conflict:false});
+ assert.equal(trace.events[0].state.nextHopIPv4,'192.168.1.1');
+ assert.equal(trace.events[1].state.OPER,1);
+ assert.equal(trace.events[1].state.THA,'00:00:00:00:00:00');
+ assert.equal(trace.events[2].state.OPER,2);
+ assert.equal(trace.events[3].state.IPv4,'192.168.1.20→203.0.113.8');
+ assert.equal(trace.events[3].state.TCP,'51514→443');
+ assert.equal(trace.events.at(-1).state.IPv4TTL,'64→63');
+ assert.equal(trace.events.at(-1).state.ARPBroadcastForwarded,false);
+}
+{
+ const trace=MODEL.arp.compute({remote:false,cache:true,silent:false,conflict:false});
+ assert.equal(trace.events[0].state.nextHopIPv4,'192.168.1.42');
+ assert.equal(trace.events[1].state.ARPFramesSent,0);
+ assert.equal(trace.events.at(-1).state.nextHopIPv4,'192.168.1.42');
+ assert.equal(trace.events.at(-1).state.delivered,true);
+}
+{
+ const failure=MODEL.arp.compute({remote:true,cache:false,silent:true,conflict:false}).events.at(-1).state;
+ assert.equal(failure.failureGate,'ARP_RESOLUTION');
+ assert.equal(failure.neighborState,'FAILED');
+ assert.equal(failure.IPv4PacketEmitted,false);
+}
+{
+ const failure=MODEL.arp.compute({remote:true,cache:false,silent:false,conflict:true}).events.at(-1).state;
+ assert.equal(failure.failureGate,'ARP_CONFLICT');
+ assert.equal(failure.firstMAC,'02:00:00:00:01:01');
+ assert.equal(failure.conflictingMAC,'02:00:00:00:01:99');
+ assert.equal(failure.IPv4PacketEmitted,false);
+}
+{
  const trace=MODEL.queue.compute({rate:12,capacity:10,buffer:250,packet:1500,ecn:true});
  assert.equal(trace.events[2].state.queueBytes,125000);
  assert.equal(trace.events[2].state.queueDelayMs,100);
