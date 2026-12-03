@@ -21,6 +21,11 @@ for (const ipv6 of [false, true]) {
  const trace=MODEL.arp.compute({remote:true,cache:false,silent:false,conflict:false});
  assert.equal(trace.events[0].state.nextHopIPv4,'192.168.1.1');
  assert.equal(trace.events[1].state.OPER,1);
+ assert.equal(trace.events[1].state.neighborState,'INCOMPLETE');
+ const local=MODEL.arp.compute({remote:false,cache:false});
+ assert.equal(local.nodes.length,3);
+ assert.equal(local.nodes[local.events[2].from],'Destination host');
+ assert.equal(local.events[2].from,local.events.at(-1).to);
  assert.equal(trace.events[1].state.THA,'00:00:00:00:00:00');
  assert.equal(trace.events[2].state.OPER,2);
  assert.equal(trace.events[3].state.IPv4,'192.168.1.20→203.0.113.8');

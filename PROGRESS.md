@@ -13,6 +13,8 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 5 audit aligned the on-link ARP reply and IPv4 delivery with the same peer, exposed INCOMPLETE during resolution, and clarified how to verify duplicate IPv4 ownership.
+
 - Chapter 5 now traces route-first next-hop selection, complete Ethernet/ARP request and reply fields, neighbor-cache state, queued IPv4 release, router Layer-2 replacement and TTL change. Its failure branches expose unanswered resolution and conflicting IPv4 ownership with concrete observable evidence.
 - The next pending foundation depth task is Chapter 6.
 
