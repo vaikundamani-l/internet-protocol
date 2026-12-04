@@ -89,6 +89,52 @@ for (const ipv6 of [false, true]) {
  assert.equal(failure.delivered,false);
 }
 {
+ const r=MODEL.ipv4.compute({scenario:'forward'}),last=r.events.at(-1).state;
+ assert.equal(r.events[0].state.firstOctet,'0x45');
+ assert.equal(r.events[0].state.headerOctets,20);
+ assert.equal(r.events[0].state.TotalLength,1500);
+ assert.equal(r.events[0].state.payloadOctets,1480);
+ assert.equal(r.events[0].state.HeaderChecksum,'0xFE76');
+ assert.equal(r.events[1].state.selectedRoute,'198.51.100.0/24 via 198.51.100.1');
+ assert.equal(r.events[2].state.TTL,'64→63');
+ assert.equal(r.events[2].state.HeaderChecksum,'0xFE76→0xFF76');
+ assert.equal(r.events[2].state.outgoingEthernet,'02:00:00:00:02:01→02:00:00:00:02:80');
+ assert.equal(last.responseTCP,'443→51514');
+ assert.equal(last.delivered,true);
+}
+{
+ const failure=MODEL.ipv4.compute({scenario:'ttl'}).events.at(-1).state;
+ assert.equal(failure.failureGate,'IPV4_TTL');
+ assert.equal(failure.TTL,'1→0');
+ assert.equal(failure.outgoingDataFrameCreated,false);
+ assert.equal(failure.serverObserved,false);
+}
+{
+ const failure=MODEL.ipv4.compute({scenario:'df'}).events.at(-1).state;
+ assert.equal(failure.failureGate,'IPV4_DF_MTU');
+ assert.equal(failure.ICMP,'Type 3 Code 4 Fragmentation Needed');
+ assert.equal(failure.nextHopMTU,1500);
+ assert.equal(failure.fragmentsEmitted,0);
+}
+{
+ const r=MODEL.ipv4.compute({scenario:'fragment'}),fragment=r.events[2].state,last=r.events.at(-1).state;
+ assert.deepEqual(Array.from(fragment.fragments,x=>x.FragmentOffset),[0,185,370]);
+ assert.deepEqual(Array.from(fragment.fragments,x=>x.TotalLength),[1500,1500,40]);
+ assert.deepEqual(Array.from(fragment.fragments,x=>x.MF),[1,1,0]);
+ assert.equal(fragment.Identification,'0x4A17');
+ assert.equal(last.reassembledPayloadOctets,2980);
+ assert.equal(last.transitRouterReassembled,false);
+ assert.equal(last.delivered,true);
+}
+{
+ const r=MODEL.ipv4.compute({scenario:'loopback'}),last=r.events.at(-1).state;
+ assert.equal(r.events[0].state.ARPRequests,0);
+ assert.equal(r.events[0].state.EthernetFramesEmitted,0);
+ assert.equal(r.events[0].state.routerObserved,false);
+ assert.equal(last.localListener,'127.0.0.1:8080 LISTEN');
+ assert.equal(last.delivered,true);
+}
+{
  const trace=MODEL.queue.compute({rate:12,capacity:10,buffer:250,packet:1500,ecn:true});
  assert.equal(trace.events[2].state.queueBytes,125000);
  assert.equal(trace.events[2].state.queueDelayMs,100);
