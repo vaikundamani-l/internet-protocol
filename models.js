@@ -460,7 +460,78 @@ MODEL.switch={
   };
  }
 };
-MODEL.vlan={...MODEL.switch,name:pair('VLAN broadcast-domain experiment','VLAN broadcast-domain பரிசோதனை')};
+MODEL.vlan={
+ name:pair('Wi-Fi → 802.1Q → spanning-tree packet journey','Wi-Fi → 802.1Q → spanning-tree packet பயணம்'),
+ controls:[
+  bool('trunk','S1–S2 trunk permits VLAN 10','S1–S2 trunk VLAN 10-ஐ permit செய்கிறது',true),
+  bool('stp','STP blocks the redundant link','STP redundant link-ஐ block செய்கிறது',true),
+  bool('isolation','AP client isolation blocks distribution','AP client isolation distribution-ஐ block செய்கிறது')
+ ],
+ compute(p){
+  const trunk=p.trunk!==false,stp=p.stp!==false,isolation=!!p.isolation;
+  const nodes=['Wi-Fi station','AP / BSSID','S1 / tagged trunk','S2 / server'];
+  const e=[event(
+   'RSTP establishes the eligible VLAN-10 topology','RSTP eligible VLAN-10 topology-ஐ establish செய்கிறது',
+   stp?'BPDUs elect S1 as root. The primary S1–S2 path forwards while the parallel S2 port is alternate/discarding; physical carrier remains up and control BPDUs are processed.':'BPDU processing is suppressed on the redundant switch-facing path. Both links forward, so one VLAN-10 ARP broadcast can return as another copy.',
+   stp?'BPDUs S1-ஐ root ஆக elect செய்கின்றன. Primary S1–S2 path forward செய்கிறது; parallel S2 port alternate/discarding ஆக உள்ளது; physical carrier up, control BPDUs process ஆகின்றன.':'Redundant switch-facing path-ல் BPDU processing suppressed. இரு links-மும் forward செய்வதால் ஒரு VLAN-10 ARP broadcast மற்றொரு copy ஆகத் திரும்பலாம்.',
+   2,3,{timeMs:0,rootID:'32768.02:00:00:00:01:01',S1PortRole:'designated / forwarding',S2PrimaryRole:'root / forwarding',S2RedundantRole:stp?'alternate / discarding':'designated / forwarding',BPDUsProcessed:stp,physicalCarrier:'UP'}
+  )];
+  if(!stp){
+   e.push(event(
+    'A broadcast loops and corrupts learning evidence','Broadcast loop ஆகி learning evidence-ஐ corrupt செய்கிறது',
+    'The same ARP Request copy returns on the other trunk. Ethernet has no bridge-decremented hop limit; S1 sees 02:00:00:00:10:20 alternate between ports and refloods another generation.',
+    'அதே ARP Request copy மற்ற trunk-ல் திரும்புகிறது. Ethernet-ல் bridge decrement செய்யும் hop limit இல்லை; S1, 02:00:00:00:10:20 இரண்டு ports இடையே மாறுவதைப் பார்த்து மற்றொரு generation-ஐ reflood செய்கிறது.',
+    3,2,{timeMs:0.3,Ethernet:'02:00:00:00:10:20→ff:ff:ff:ff:ff:ff',EtherType:'0x0806',VLAN:10,copyGeneration:2,EthernetHopLimit:'absent',FDBMove:'primary trunk→redundant trunk',MACFlap:true,broadcastCopiesIncreasing:true,failureGate:'L2_FORWARDING_LOOP',serverDeliveryReliable:false,delivered:false},true
+   ));
+   return {nodes,events:e,metrics:[['VLAN','10'],['Failure gate','L2_FORWARDING_LOOP'],['Delivered','NO']],limit:pair('A bounded illustrative RSTP and frame trace. It does not model every BPDU field, timer, radio retry, encryption header or vendor election rule.','Bounded illustrative RSTP மற்றும் frame trace. எல்லா BPDU fields, timers, radio retries, encryption headers, vendor election rules-ஐ model செய்யாது.')};
+  }
+  e.push(event(
+   'Station transmits an infrastructure data frame','Station infrastructure data frame அனுப்புகிறது',
+   'After association and prior ARP resolution, the station sends the HTTPS segment toward the Distribution System. The DS bits determine how the three address fields are interpreted.',
+   'Association மற்றும் prior ARP resolution பின் station HTTPS segment-ஐ Distribution System நோக்கி அனுப்புகிறது. மூன்று address fields எப்படி interpret செய்யப்பட வேண்டும் என்பதை DS bits தீர்மானிக்கின்றன.',
+   0,1,{timeMs:0.1,SSID:'Corp',BSSID:'02:00:00:00:aa:10',ToDS:1,FromDS:0,Address1_RA_BSSID:'02:00:00:00:aa:10',Address2_TA_SA:'02:00:00:00:10:20',Address3_DA:'02:00:00:00:10:80',IPv4:'10.10.10.20→10.10.10.80',IPv4TTL:64,TCP:'51514→443',TCPFlags:'PSH,ACK',associationProvesApplication:false}
+  ));
+  if(isolation){
+   e.push(event(
+    'AP isolation rejects distribution','AP isolation distribution-ஐ reject செய்கிறது',
+    'The 802.11 frame reached the AP, but policy prevents this station from being bridged into the destination distribution path. No Ethernet VLAN-10 frame is emitted.',
+    '802.11 frame AP-ஐ அடைந்தது; ஆனால் policy இந்த station-ஐ destination distribution path-க்கு bridge செய்வதைத் தடுக்கிறது. Ethernet VLAN-10 frame emit ஆகாது.',
+    1,1,{timeMs:0.15,associationState:'ASSOCIATED',frameReceivedByAP:true,VLANFrameEmitted:false,S1Observed:false,failureGate:'AP_CLIENT_ISOLATION',delivered:false},true
+   ));
+   return {nodes,events:e,metrics:[['VLAN','not emitted'],['Failure gate','AP_CLIENT_ISOLATION'],['Delivered','NO']],limit:pair('A bounded infrastructure-BSS teaching trace; authentication, encryption, aggregation and radio retry details are prerequisites outside this model.','Bounded infrastructure-BSS teaching trace; authentication, encryption, aggregation, radio retry details இந்த model-க்கு வெளியேயுள்ள prerequisites.')};
+  }
+  e.push(event(
+   'AP bridges 802.11 into tagged Ethernet','AP 802.11-ஐ tagged Ethernet-க்கு bridge செய்கிறது',
+   'AP policy classifies SSID Corp as VLAN 10. It maps wireless address roles into Ethernet source/destination and inserts TPID 0x8100 plus TCI 0x000A on its tagged uplink. IP, TCP and TTL are unchanged.',
+   'AP policy SSID Corp-ஐ VLAN 10 ஆக classify செய்கிறது. Wireless address roles-ஐ Ethernet source/destination ஆக map செய்து tagged uplink-ல் TPID 0x8100 மற்றும் TCI 0x000A insert செய்கிறது. IP, TCP, TTL மாறாது.',
+   1,2,{timeMs:0.2,ingressClassification:'SSID Corp→VLAN 10',wirelessRemoved:true,Ethernet:'02:00:00:00:10:20→02:00:00:00:10:80',TPID:'0x8100',TCI:'0x000A',PCP:0,DEI:0,VID:10,originalEtherType:'0x0800',FCS:'recalculated',IPv4:'10.10.10.20→10.10.10.80',IPv4TTL:64,TCP:'51514→443'}
+  ));
+  if(!trunk){
+   e.push(event(
+    'S1 rejects VLAN 10 at the trunk gate','S1 trunk gate-ல் VLAN 10-ஐ reject செய்கிறது',
+    'The frame is correctly tagged, but VLAN 10 is absent from the S1–S2 allowed membership. Link carrier stays up; S2 sees no frame and cannot learn the station MAC.',
+    'Frame சரியாக tag செய்யப்பட்டுள்ளது; ஆனால் S1–S2 allowed membership-ல் VLAN 10 இல்லை. Link carrier up ஆகவே இருக்கும்; S2 frame-ஐ பார்க்காது, station MAC-ஐ learn செய்ய முடியாது.',
+    2,2,{timeMs:0.25,linkCarrier:'UP',receivedVID:10,allowedVIDs:[20],ingressTaggedCounterDelta:1,egressTaggedCounterDelta:0,S2Observed:false,S2FDBLearned:false,failureGate:'TRUNK_VLAN_MEMBERSHIP',delivered:false},true
+   ));
+   return {nodes,events:e,metrics:[['Tag','0x8100 / VID 10'],['Failure gate','TRUNK_VLAN_MEMBERSHIP'],['Delivered','NO']],limit:pair('One VLAN-10 frame with an illustrative timeline. Counters and policy names vary by implementation.','ஒரு VLAN-10 frame, illustrative timeline. Counters, policy names implementation-க்கு ஏற்ப மாறும்.')};
+  }
+  e.push(
+   event(
+    'Trunk admits VID 10; server access egress removes the tag','Trunk VID 10-ஐ admit செய்கிறது; server access egress tag-ஐ remove செய்கிறது',
+    'S1 and S2 forward within the VLAN-10 tree. S2 learns the station source in VLAN 10, looks up the server MAC, strips the 802.1Q tag on the access egress and emits a new FCS. No router is crossed.',
+    'S1, S2 VLAN-10 tree-க்குள் forward செய்கின்றன. S2 station source-ஐ VLAN 10-ல் learn செய்து server MAC-ஐ lookup செய்கிறது; access egress-ல் 802.1Q tag-ஐ strip செய்து புதிய FCS emit செய்கிறது. Router கடக்கவில்லை.',
+    2,3,{timeMs:0.3,trunkAllowedVIDs:[10,20],ingressTag:{TPID:'0x8100',VID:10},S2FDBLearn:`02:00:00:00:10:20,VLAN 10→trunk`,S2FDBLookup:`02:00:00:00:10:80,VLAN 10→access 8`,accessEgressTagged:false,Ethernet:'02:00:00:00:10:20→02:00:00:00:10:80',FCS:'recalculated',IPv4TTL:'64→64',TCP:'51514→443',serverObserved:true}
+   ),
+   event(
+    'Server response reverses each framing transformation','Server response ஒவ்வொரு framing transformation-ஐ reverse செய்கிறது',
+    'The access ingress classifies the untagged response into VLAN 10; the trunk carries VID 10. The AP removes the Ethernet tag and transmits From DS=1 with the station as Address 1, BSSID as Address 2 and server as Address 3.',
+    'Access ingress untagged response-ஐ VLAN 10-க்கு classify செய்கிறது; trunk VID 10 carry செய்கிறது. AP Ethernet tag-ஐ remove செய்து From DS=1, station Address 1, BSSID Address 2, server Address 3 என transmit செய்கிறது.',
+    3,0,{timeMs:0.6,HTTPStatus:200,TCP:'443→51514',IPv4:'10.10.10.80→10.10.10.20',IPv4TTL:64,trunkTPID:'0x8100',trunkVID:10,ToDS:0,FromDS:1,Address1_DA_RA:'02:00:00:00:10:20',Address2_TA_BSSID:'02:00:00:00:aa:10',Address3_SA:'02:00:00:00:10:80',delivered:true}
+   )
+  );
+  return {nodes,events:e,metrics:[['Wireless','To DS / From DS'],['Trunk tag','0x8100 / VID 10'],['IPv4 TTL','64 unchanged'],['HTTP','200']],limit:pair('A single associated infrastructure station, pre-resolved ARP entry and illustrative sub-millisecond teaching timeline. It omits 802.11 security, aggregation, QoS mapping, radio retries and complete RSTP election/timers.','ஒரு associated infrastructure station, pre-resolved ARP entry, illustrative sub-millisecond teaching timeline. 802.11 security, aggregation, QoS mapping, radio retries, complete RSTP election/timers omit செய்யப்பட்டுள்ளன.')};
+ }
+};
 MODEL.encapsulation={name:pair('HTTPS encapsulation, routed rewrite and decapsulation','HTTPS encapsulation, routed rewrite மற்றும் decapsulation'),controls:[num('payload','HTTP request octets','HTTP request octets',48,1,1400),bool('ipv6','Use IPv6 base header','IPv6 base header பயன்படுத்த'),num('pathMtu','Router egress IP MTU','Router egress IP MTU',1500,1280,1500),num('ttl','Initial TTL / Hop Limit','Initial TTL / Hop Limit',64,1,64)],compute(p){
  const app=+p.payload,ipHeader=p.ipv6?40:20,tlsBody=app+1+16,tlsRecord=tlsBody+5,tcpSegment=tlsRecord+20,ipPacket=tcpSegment+ipHeader,frame=14+ipPacket+4,wireOccupancy=frame+8+12;
  const sourceIP=p.ipv6?'2001:db8:1::10':'192.0.2.10',destinationIP=p.ipv6?'2001:db8:2::80':'203.0.113.80',family=p.ipv6?'IPv6':'IPv4',hopField=p.ipv6?'Hop Limit':'TTL',nextHop=+p.ttl-1,nodes=['Browser client','Gateway router','Server LAN','HTTPS server'],events=[];

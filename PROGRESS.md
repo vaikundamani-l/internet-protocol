@@ -13,10 +13,13 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 6 now traces infrastructure Wi-Fi address roles, SSID-to-VLAN classification, exact 802.1Q TPID/TCI fields, VLAN-scoped learning, access-tag removal and reverse server delivery. Its failure branches expose AP client isolation, a physically-up trunk that excludes VLAN 10, and a redundant-link Layer-2 loop with concrete observable evidence.
+- The next pending foundation depth task is Chapter 7.
+
 - Chapter 5 audit aligned the on-link ARP reply and IPv4 delivery with the same peer, exposed INCOMPLETE during resolution, and clarified how to verify duplicate IPv4 ownership.
 
 - Chapter 5 now traces route-first next-hop selection, complete Ethernet/ARP request and reply fields, neighbor-cache state, queued IPv4 release, router Layer-2 replacement and TTL change. Its failure branches expose unanswered resolution and conflicting IPv4 ownership with concrete observable evidence.
-- The next pending foundation depth task is Chapter 6.
+- Chapter 6 was the next pending foundation depth task at this checkpoint.
 
 - Chapter 4 audit aligned topology labels with the MAC move and loop scenarios and added regression checks for both paths.
 

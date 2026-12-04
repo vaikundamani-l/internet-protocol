@@ -54,6 +54,41 @@ for (const ipv6 of [false, true]) {
  assert.equal(failure.IPv4PacketEmitted,false);
 }
 {
+ const trace=MODEL.vlan.compute({trunk:true,stp:true,isolation:false}),last=trace.events.at(-1).state;
+ assert.equal(trace.events[0].state.S2RedundantRole,'alternate / discarding');
+ assert.equal(trace.events[1].state.ToDS,1);
+ assert.equal(trace.events[1].state.Address1_RA_BSSID,'02:00:00:00:aa:10');
+ assert.equal(trace.events[2].state.TPID,'0x8100');
+ assert.equal(trace.events[2].state.TCI,'0x000A');
+ assert.equal(trace.events[2].state.VID,10);
+ assert.equal(trace.events[3].state.accessEgressTagged,false);
+ assert.equal(trace.events[3].state.IPv4TTL,'64→64');
+ assert.equal(last.FromDS,1);
+ assert.equal(last.Address3_SA,'02:00:00:00:10:80');
+ assert.equal(last.TCP,'443→51514');
+ assert.equal(last.delivered,true);
+}
+{
+ const failure=MODEL.vlan.compute({trunk:false,stp:true,isolation:false}).events.at(-1).state;
+ assert.equal(failure.failureGate,'TRUNK_VLAN_MEMBERSHIP');
+ assert.equal(failure.linkCarrier,'UP');
+ assert.equal(failure.S2Observed,false);
+ assert.equal(failure.delivered,false);
+}
+{
+ const failure=MODEL.vlan.compute({trunk:true,stp:true,isolation:true}).events.at(-1).state;
+ assert.equal(failure.failureGate,'AP_CLIENT_ISOLATION');
+ assert.equal(failure.frameReceivedByAP,true);
+ assert.equal(failure.VLANFrameEmitted,false);
+}
+{
+ const failure=MODEL.vlan.compute({trunk:true,stp:false,isolation:false}).events.at(-1).state;
+ assert.equal(failure.failureGate,'L2_FORWARDING_LOOP');
+ assert.equal(failure.EthernetHopLimit,'absent');
+ assert.equal(failure.MACFlap,true);
+ assert.equal(failure.delivered,false);
+}
+{
  const trace=MODEL.queue.compute({rate:12,capacity:10,buffer:250,packet:1500,ecn:true});
  assert.equal(trace.events[2].state.queueBytes,125000);
  assert.equal(trace.events[2].state.queueDelayMs,100);
