@@ -95,7 +95,8 @@ for (const ipv6 of [false, true]) {
  assert.equal(r.events[0].state.TotalLength,1500);
  assert.equal(r.events[0].state.payloadOctets,1480);
  assert.equal(r.events[0].state.HeaderChecksum,'0xFE76');
- assert.equal(r.events[1].state.selectedRoute,'198.51.100.0/24 via 198.51.100.1');
+ assert.equal(r.events[1].state.selectedRoute,'198.51.100.0/24 connected');
+ assert.equal(r.events[1].state.nextHopARP,'198.51.100.80→02:00:00:00:02:80');
  assert.equal(r.events[2].state.TTL,'64→63');
  assert.equal(r.events[2].state.HeaderChecksum,'0xFE76→0xFF76');
  assert.equal(r.events[2].state.outgoingEthernet,'02:00:00:00:02:01→02:00:00:00:02:80');

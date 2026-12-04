@@ -578,9 +578,9 @@ MODEL.ipv4={
   )];
   e.push(event(
    'Select the /24 route and evaluate forwarding gates','/24 route-ஐ select செய்து forwarding gates-ஐ evaluate செய்கிறது',
-   'Destination 198.51.100.80 matches 198.51.100.0/24 and the default route; longest-prefix matching selects the /24 via next hop 198.51.100.1. R1 checks forwarding lifetime before the egress-MTU decision.',
-   'Destination 198.51.100.80, 198.51.100.0/24 மற்றும் default route-க்கு match ஆகிறது; longest-prefix matching /24 via next hop 198.51.100.1-ஐ select செய்கிறது. R1 egress-MTU decision-க்கு முன் forwarding lifetime-ஐ check செய்கிறது.',
-   1,1,{timeMs:0.1,matchingRoutes:['198.51.100.0/24 via 198.51.100.1','0.0.0.0/0 via 203.0.113.1'],selectedRoute:'198.51.100.0/24 via 198.51.100.1',nextHopARP:'198.51.100.1→02:00:00:00:02:01',egressMTU:1500,gateOrder:['header validation','route lookup','TTL','egress MTU']}
+   'Destination 198.51.100.80 matches 198.51.100.0/24 and the default route; longest-prefix matching selects the directly connected /24, so the next hop is the server at 198.51.100.80. R1 checks forwarding lifetime before the egress-MTU decision.',
+   'Destination 198.51.100.80, 198.51.100.0/24 மற்றும் default route-க்கு match ஆகிறது; longest-prefix matching directly connected /24-ஐ select செய்கிறது; next hop என்பது 198.51.100.80 server. R1 egress-MTU decision-க்கு முன் forwarding lifetime-ஐ check செய்கிறது.',
+   1,1,{timeMs:0.1,matchingRoutes:['198.51.100.0/24 connected','0.0.0.0/0 via 203.0.113.1'],selectedRoute:'198.51.100.0/24 connected',nextHopARP:'198.51.100.80→02:00:00:00:02:80',egressMTU:1500,gateOrder:['header validation','route lookup','TTL','egress MTU']}
   ));
   if(scenario==='ttl'){
    e.push(event('TTL reaches zero; no egress data frame exists','TTL zero ஆகிறது; egress data frame இல்லை','R1 reduces TTL 1→0, discards the datagram and returns ICMP Type 11 Code 0 subject to error rules and rate limiting. The TCP server observes no segment.','R1 TTL 1→0 குறைத்து datagram-ஐ discard செய்து error rules, rate limiting-க்கு உட்பட்டு ICMP Type 11 Code 0 திருப்புகிறது. TCP server segment-ஐ observe செய்யாது.',1,0,{timeMs:0.2,TTL:'1→0',ICMP:'Type 11 Code 0 Time Exceeded',ICMPQuote:'original IPv4 header + first 8 payload octets',outgoingDataFrameCreated:false,serverObserved:false,failureGate:'IPV4_TTL',delivered:false},true));

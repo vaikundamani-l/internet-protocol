@@ -85,6 +85,8 @@ The Chapter 54 audit aligned the simulation timeline with its reported duration 
 | --- | --- |
 | 8–30 | Foundations and core depth pass pending |
 
+The Chapter 7 audit aligned the connected route, ARP target and Ethernet destination, and added RFC 1191 for Path MTU Discovery.
+
 Chapter 7 now separates bounded IPv4 parsing, next-protocol demultiplexing, forwarding lifetime/checksum changes, Layer-2 replacement, DF/MTU feedback, fragment offset arithmetic and special-purpose address scope. Its visualization follows exact header values through successful forwarding and response, TTL expiry, DF rejection, three-fragment reassembly and a host-local loopback path.
 
 Chapter 6 now separates SSID/BSSID association evidence, infrastructure 802.11 address roles, VLAN ingress classification, exact 802.1Q tag fields and RSTP loop prevention. Its visualization follows a concrete HTTPS segment through wireless To DS addressing, AP bridging, TPID/TCI insertion, trunk admission, access-tag removal and reverse From DS addressing, with distinct AP-isolation, trunk-membership and Layer-2-loop failures.
