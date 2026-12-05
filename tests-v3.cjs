@@ -118,6 +118,40 @@ for (const ipv6 of [false, true]) {
  assert.equal(failure.fragmentsEmitted,0);
 }
 {
+ const r=MODEL.subnet.compute({scenario:'forward',cidr:'192.168.1.70/26'}),last=r.events.at(-1).state;
+ assert.equal(r.events[0].state.network,'192.168.1.64/26');
+ assert.equal(r.events[1].state.allocations[0].prefix,'10.24.8.0/26');
+ assert.equal(r.events[1].state.allocations[1].prefix,'10.24.8.64/27');
+ assert.equal(r.events[1].state.allocations[2].prefix,'10.24.8.96/28');
+ assert.equal(r.events[1].state.overlap,false);
+ assert.equal(r.events[2].state.selectedRoute,'10.24.8.64/27 connected VLAN20');
+ assert.equal(r.events[2].state.nextHopARP,'10.24.8.70→02:00:00:00:20:70');
+ assert.equal(r.events[3].state.TTL,'64→63');
+ assert.equal(r.events[3].state.TCP,'51514→443');
+ assert.equal(last.responseTCP,'443→51514');
+ assert.equal(last.delivered,true);
+}
+{
+ const failure=MODEL.subnet.compute({scenario:'overlap',cidr:'10.0.4.0/23'}).events.at(-1).state;
+ assert.equal(failure.failureGate,'PREFIX_OVERLAP');
+ assert.equal(failure.configurationPublished,false);
+ assert.equal(failure.packetEmitted,false);
+}
+{
+ const failure=MODEL.subnet.compute({scenario:'summary',cidr:'10.24.8.200/24'}).events.at(-1).state;
+ assert.equal(failure.failureGate,'SUMMARY_HOLE_LOOP');
+ assert.equal(failure.ICMP,'Type 11 Code 0 Time Exceeded');
+ assert.equal(failure.serverObserved,false);
+}
+{
+ const r=MODEL.subnet.compute({scenario:'p2p',cidr:'192.0.2.10/31'}),last=r.events.at(-1).state;
+ assert.equal(r.events[1].state.endpointA,'192.0.2.10');
+ assert.equal(r.events[1].state.endpointB,'192.0.2.11');
+ assert.equal(r.events[1].state.directedBroadcast,'none');
+ assert.equal(last.Protocol,89);
+ assert.equal(last.delivered,true);
+}
+{
  const r=MODEL.ipv4.compute({scenario:'fragment'}),fragment=r.events[2].state,last=r.events.at(-1).state;
  assert.deepEqual(Array.from(fragment.fragments,x=>x.FragmentOffset),[0,185,370]);
  assert.deepEqual(Array.from(fragment.fragments,x=>x.TotalLength),[1500,1500,40]);

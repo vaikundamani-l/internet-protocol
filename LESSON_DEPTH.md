@@ -15,6 +15,7 @@ The base course still contains all 65 bilingual chapters. A chapter is marked **
 | 5 | Route-first IPv4 neighbor selection, ARP fields, cache states, unresolved neighbors and duplicate-address conflicts | 4 extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 solved exercises, route/resolution/conflict visualization | Depth complete and validated |
 | 6 | Wi-Fi address roles, VLAN ingress classification, 802.1Q tag transformations and spanning-tree loop control | 4 extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 solved exercises, mechanism/failure visualization | Depth complete and validated |
 | 7 | IPv4 parsing bounds, exact header fields, TTL/checksum forwarding changes, MTU/fragmentation and special-purpose scope | 4 extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 solved exercises, forwarding/failure visualization | Depth complete and validated |
+| 8 | CIDR interval arithmetic, aligned VLSM allocation, longest-prefix forwarding, summary holes and point-to-point /31 semantics | 4 extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 solved exercises, allocation/forwarding/failure visualization | Depth complete and validated |
 | 31–65 | Addressing, link, switched-topology, IPv6 translation, TCP, routing, MPLS, DNS, browser protocol security, TLS, VXLAN/EVPN/SDN, cloud VPC/load-balancer, Kubernetes, mobile/satellite/constrained-IoT, network automation/observability engineering, framed TCP projects, authenticated resumable sharing, evidence-first endpoint diagnostics, two-router stateful forwarding, reproducible TCP benchmark research, SSH/SFTP host-key lifecycle, authenticated mail delivery, NTP/PTP timing uncertainty, SNMP/syslog/streaming-telemetry evidence, WebSocket/SSE/WebRTC connectivity, local discovery, PPP/PPPoE/GRE encapsulation, FTP/FTPS/TFTP/SCTP service protocols, TCP engineering, DNS resolver engineering and operational OSPF/BGP routing | 3 or more extended theory sections, 2 multi-step worked cases, 2 troubleshooting investigations, 3 or more solved exercises, cross-topic connections | Depth complete and validated |
 
 Chapter 44's follow-up audit verified the depth contract and corrected the visualization so the EVPN Type 2 advertisement travels from the remote VTEP to the ingress VTEP and final decapsulation terminates at the remote VTEP/host. Reduced-motion, Tamil narration, mobile overflow and accessibility now have chapter-specific browser regression coverage.
@@ -83,7 +84,9 @@ The Chapter 54 audit aligned the simulation timeline with its reported duration 
 
 | Chapters | Status |
 | --- | --- |
-| 8–30 | Foundations and core depth pass pending |
+| 9–30 | Foundations and core depth pass pending |
+
+Chapter 8 now treats CIDR as aligned integer intervals, validates parent containment and peer non-overlap, and connects VLSM allocation to real forwarding evidence. Its visualization follows a three-child allocation into longest-prefix route selection, ARP, Layer-2 replacement, TTL change and HTTPS response, with separate overlap rejection, summary-hole loop and RFC 3021 /31 branches.
 
 The Chapter 7 audit aligned the connected route, ARP target and Ethernet destination, and added RFC 1191 for Path MTU Discovery.
 

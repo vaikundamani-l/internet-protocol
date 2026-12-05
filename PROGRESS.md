@@ -13,6 +13,9 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 8 now calculates aligned CIDR intervals and VLSM allocations, then follows a concrete HTTPS tuple through longest-prefix selection, ARP, router Layer-2 replacement and response. Its failure branches reject an overlapping child before publication, expose a summary-hole forwarding loop, and demonstrate supported point-to-point /31 semantics.
+- The next pending foundation depth task is Chapter 9.
+
 - Chapter 7 audit corrected the forward ARP target to the on-link server and added the Path MTU Discovery reference.
 - Chapter 7 now traces exact IPv4 Version/IHL/Total Length/Identification/flags/offset/TTL/Protocol/checksum fields through route lookup, Layer-2 replacement and server response. Its branches expose TTL expiry, DF/MTU ICMP feedback, three-fragment reassembly and loopback scope without fabricating higher-layer success.
 - The next pending foundation depth task is Chapter 8.

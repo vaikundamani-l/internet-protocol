@@ -74,6 +74,18 @@ test('IPv4 journey exposes header arithmetic forwarding fragmentation and scope'
  await page.locator('#quickLanguage').click();await expect(page.locator('html')).toHaveAttribute('lang','ta');await expect(page.locator('#stepDetail')).toContainText(/[஀-௿]/);await expect(page.locator('#stateTable')).toContainText('127.0.0.1:8080 LISTEN');
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
 });
+test('CIDR journey exposes VLSM longest-prefix overlap summary and point-to-point branches',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/#lesson-8');await expect(page.locator('[data-depth-chapter="8"]')).toContainText('A prefix denotes');await page.locator('#tab-simulation').click();await expect(page.locator('#visual animateMotion')).toHaveCount(0);
+ await page.locator('[data-event="0"]').click();await expect(page.locator('#stateTable')).toContainText('192.168.1.64/26');await expect(page.locator('#stateTable')).toContainText('255.255.255.192');
+ await page.locator('[data-event="1"]').click();await expect(page.locator('#stateTable')).toContainText('10.24.8.64/27');await expect(page.locator('#stateTable')).toContainText('.96–.111');
+ await page.locator('[data-event="2"]').click();await expect(page.locator('#stateTable')).toContainText('10.24.8.64/27 connected VLAN20');await expect(page.locator('#stateTable')).toContainText('10.24.8.70→02:00:00:00:20:70');
+ await page.locator('[data-event="3"]').click();await expect(page.locator('#stateTable')).toContainText('64→63');await expect(page.locator('#stateTable')).toContainText('51514→443');await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('443→51514');
+ await page.locator('#control-scenario').selectOption('overlap');await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('PREFIX_OVERLAP');await expect(page.locator('#stateTable')).toContainText('configurationPublished');
+ await page.locator('#control-scenario').selectOption('summary');await page.locator('#eventTrace button').last().click();await expect(page.locator('#stateTable')).toContainText('SUMMARY_HOLE_LOOP');await expect(page.locator('#stateTable')).toContainText('Type 11 Code 0');
+ await page.locator('#control-scenario').selectOption('p2p');await page.locator('[data-event="1"]').click();await expect(page.locator('#stateTable')).toContainText('192.0.2.11');await expect(page.locator('#stateTable')).toContainText('directedBroadcast');
+ await page.locator('#quickLanguage').click();await expect(page.locator('html')).toHaveAttribute('lang','ta');await expect(page.locator('#stepDetail')).toContainText(/[஀-௿]/);await expect(page.locator('#stateTable')).toContainText('192.0.2.11');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();expect(results.violations.filter(v=>['critical','serious'].includes(v.impact))).toEqual([]);
+});
 test('TLS journey exposes 0-RTT replay and 425 retry branches',async({page})=>{
  await page.goto('/#lesson-43');await page.locator('#tab-simulation').click();
  await page.locator('#control-mode').selectOption('resume');await page.locator('#control-early').check();await page.locator('#control-safe').uncheck();
