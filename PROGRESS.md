@@ -13,6 +13,9 @@ The course is published at https://vaikundamani-l.github.io/internet-protocol/.
 
 ## Lesson-depth editorial pass
 
+- Chapter 9 now traces exact DAD NS/NA, RS/RA flags and lifetimes, global-address DAD, route-first default-router NDP, routed Layer-2 replacement, Hop Limit change and an HTTP response. Its failure paths preserve observable state for duplicate addressing, absent RA, failed neighbor resolution and an expired default-router lifetime.
+- The next pending foundation depth task is Chapter 10.
+
 - Chapter 8 now calculates aligned CIDR intervals and VLSM allocations, then follows a concrete HTTPS tuple through longest-prefix selection, ARP, router Layer-2 replacement and response. Its failure branches reject an overlapping child before publication, expose a summary-hole forwarding loop, and demonstrate supported point-to-point /31 semantics.
 - The next pending foundation depth task is Chapter 9.
 
