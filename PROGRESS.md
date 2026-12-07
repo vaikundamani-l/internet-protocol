@@ -103,4 +103,4 @@ Push each completed task separately. Check the current remote head before contin
 
 ## Chapter 10 depth supplement
 
-Added bilingual ICMP/MTU/fragmentation theory, worked calculations, evidence-led troubleshooting, solved exercises and RFC references. The lesson trace now exposes concrete tuples, IP/ICMP fields, MTU decisions and fragment arithmetic. The depth validator and full browser suite have not yet been executed in a local checkout; do not treat them as passed.
+Added bilingual ICMP/MTU/fragmentation theory, worked calculations, evidence-led troubleshooting, solved exercises and RFC references. The lesson trace now exposes concrete tuples, IP/ICMP fields, MTU decisions and fragment arithmetic. The repository CI unit/content step passed, including npm test and tests-depth.cjs, and the controlled loopback packet step passed. Browser and privileged-routing jobs were still running at this ledger update.
