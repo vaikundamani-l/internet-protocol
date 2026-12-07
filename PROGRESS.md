@@ -99,3 +99,8 @@ All 30 browser checks passed: zero failed, skipped or flaky cases. Both workflow
 Independent human technical/Tamil editorial sign-off, physical-device/screen-reader/radio checks and production-scale security/load validation are not complete. Some lesson models share mechanisms; the course does not claim to implement every protocol or cover every Internet standard. Progress is browser-local with backup/import, without account-based synchronization.
 
 Push each completed task separately. Check the current remote head before continuing, preserve user changes, and never describe a configured but unexecuted test as passed.
+
+
+## Chapter 10 depth supplement
+
+Added bilingual ICMP/MTU/fragmentation theory, worked calculations, evidence-led troubleshooting, solved exercises and RFC references. The lesson trace now exposes concrete tuples, IP/ICMP fields, MTU decisions and fragment arithmetic. The depth validator and full browser suite have not yet been executed in a local checkout; do not treat them as passed.

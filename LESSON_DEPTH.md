@@ -85,7 +85,8 @@ The Chapter 54 audit aligned the simulation timeline with its reported duration 
 | Chapters | Status |
 | --- | --- |
 | 9 | Complete: IPv6 fixed header, scoped DAD, RA/SLAAC lifetimes, NDP next-hop resolution and routed HTTPS evidence |
-| 10–30 | Foundations and core depth pass pending |
+| 10 | ICMP, MTU and fragmentation: ICMPv4/v6 Type/Code, PMTU feedback, IPv4 offset/MF arithmetic, IPv6 Packet Too Big and PMTU black-hole diagnosis | Depth supplement added; validator execution pending |
+| 11–30 | Foundations and core depth pass pending |
 
 Chapter 9 now separates the fixed IPv6 base header and extension-header chain from link-local scope, per-address DAD, RA prefix flags and three independent lifetimes. Its visualization follows exact Type 133–136 ICMPv6 control messages through SLAAC, next-hop NDP, Layer-2 replacement, Hop Limit change, server decapsulation and HTTP response, with distinct duplicate-address, missing-RA, neighbor-resolution and expired-router branches.
 
@@ -116,3 +117,6 @@ Run `node tests-depth.cjs`. For every installed depth record, the validator requ
 - matching script inclusion and offline-cache entries.
 
 When all seven depth data assets are present, the same test requires exactly one validated supplement for every chapter ID from 1 through 65.
+
+
+Chapter 10 supplement adds four bilingual theory sections, two worked cases, two evidence-led investigations and three solved exercises. The lesson visualization traces 192.0.2.10:51514 to 198.51.100.20:443, an egress MTU rejection, ICMPv4 Type 3 Code 4, IPv4 fragment offsets/MF and the IPv6 Packet Too Big branch.
